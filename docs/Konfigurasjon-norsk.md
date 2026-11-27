@@ -19,9 +19,14 @@ SoarDeck 2026.11-v5 leser innstillinger lagret av 2026.11-v4 og tidligere versjo
   Hidden fordeler hele bildefeltet til instrumentene.
 - **Units:** Metric viser meter, m/s og km/t; Imperial viser fot, ft/min og mph.
 
-Bruk vanlig **8-bit RGB/RGBA PNG**, gjerne med gjennomsiktig bakgrunn. Bildet kan ha høyst
-**160 000 piksler**, bredde 800 og høyde 480. Et bilde på 320 × 180 passer godt. 800 × 480
-overskrider pikselgrensen. Sideforholdet beholdes. Velg Hidden for ren instrumentering.
+Bildet kan være en BMP-fil fra Image manager i FrSky Suite eller en vanlig
+**8-bit RGB/RGBA PNG**, gjerne med gjennomsiktig bakgrunn. Bildet kan ha høyst
+**160 000 piksler**, bredde 800 og høyde 480. Velg **480 × 320** eller **480 × 272** under
+**Output size** i Image manager. Størrelsen **800 × 480**, som kan være merket Recommended der,
+overskrider pikselgrensen, og bildefeltet viser da «Image too large: max 160k pixels».
+Et bilde på 320 × 180 passer godt; et større bilde blir ikke skarpere. Vil du beholde et
+bilde på 800 × 480 som modellbilde i ETHOS, lagrer du en mindre kopi og velger den med
+**Model image = Image file**. Sideforholdet beholdes. Velg Hidden for ren instrumentering.
 For **Image file** kopierer du bildet til `/bitmaps/models/` på radioen og velger det i feltet
 **Image file**. Modellbilder følger ikke med i widgetens ZIP-fil.
 

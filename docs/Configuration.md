@@ -19,9 +19,14 @@ Open the widget menu and choose **Configure widget**. Under **Model / appearance
   Hidden gives the entire image area to instruments.
 - **Units:** Metric displays metres, m/s and km/h; Imperial displays feet, ft/min and mph.
 
-Use an ordinary **8-bit RGB/RGBA PNG**, preferably with a transparent background.
+The picture can be a BMP file from FrSky Suite's Image manager or an ordinary
+**8-bit RGB/RGBA PNG**, preferably with a transparent background.
 The image must have at most **160,000 pixels**, width at most 800 and height at most 480.
-A 320 × 180 picture fits comfortably. An 800 × 480 picture exceeds the pixel limit.
+In Image manager, set **Output size** to **480 × 320** or **480 × 272**. The **800 × 480**
+size, which may be marked Recommended there, exceeds the pixel limit, and the image area
+then shows "Image too large: max 160k pixels". A 320 × 180 picture fits comfortably; a larger
+picture does not look sharper. To keep an 800 × 480 picture as the model picture in
+ETHOS, save a smaller copy and select it with **Model image = Image file**.
 The aspect ratio is retained. Hidden is the correct choice for an instrument-only display.
 For **Image file**, copy the picture to `/bitmaps/models/` on the radio, then select it in the
 **Image file** field. Model pictures are separate from the widget ZIP.
