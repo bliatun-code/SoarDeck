@@ -1,19 +1,19 @@
 # SoarDeck example images
 
-## Dashboard, sensor remapping and Smart Fuel, 2026.12-v1
+All 26 screenshots show **SoarDeck 2026.12-v1** in the **ETHOS 26.2.1 X20RS-EU** simulator. These are full, unretouched 800 × 480 captures from December 2026. Sensor readings, history and flight records are illustrative.
 
-The 16 dashboard layouts, `sensor-remap.png` and `smart-fuel-start.png` show SoarDeck 2026.12-v1 in the ETHOS 26.2.1 X20RS-EU simulator at 800 × 480. Sensor values and history are illustrative.
+## Instruments and flight log
 
-The Heron layouts show 92% from **Percent sensor**. The separate **Smart Fuel** example shows a yellow start at 60%. Picture selection and sensor assignments are independent.
+The 16 dashboard layouts compare Deck, Classic, Thermal and Daylight on a sailplane and a Multiplex Heron, with and without model pictures. The Heron shows 92% from **Percent sensor**.
+
+`motor-ready.png`, `motor-on.png` and `flight-log.png` follow a separate Heron flight with **Switch + throttle** and **Smart Fuel**. The 37-second flight includes a 12-second motor run and a 20-second continuous glide.
+
+## Battery examples
+
+`smart-fuel-start.png` shows a yellow **ACCEPT PACK** warning at 60% with 1980 mAh left. The **Consumed mAh** example in `battery-check-detail.png` deliberately pairs a 6S setup with a reading of 12.30 V to illustrate a blocked approval.
+
+## Sensor setup
+
+The four `sensor-setup-*.png` images show a new setup from **Configure widget** to confirmation. Choosing VFR alongside the five suggestions gives six selected sources. `sensor-remap.png` shows how to review existing altitude and vertical speed links.
 
 See the [English walkthrough](../Walkthrough.md), [Norwegian walkthrough](../Bildeguide-norsk.md) and [artwork notices](../../NOTICE.md).
-
-## Sensor setup, 2026.11-v3
-
-The four `sensor-setup-*.png` images were captured on 13 November 2026 using a clean example model in the native ETHOS 26.2.0 RC2 / X20RS simulator, running 2026.11-v3. They are unretouched 800 × 480 captures. The first shows the top of **Configure widget** with **Advanced settings**. Discovered example sensors illustrate staged suggestions, alternative RF choices and confirmation. No physical sensors were connected. Other images retain their stated original provenance.
-
-## Flight log, motor detection and battery check, 2026.11-v2
-
-`flight-log.png`, `motor-ready.png`, `motor-on.png` and `battery-check-detail.png` are unretouched
-800 × 480 captures from SoarDeck's flight-log build 2026.11-v2 (not released separately) in the ETHOS 26.2.0 RC2 / X20RS simulator. These displays are unchanged in 2026.11-v3.
-They use example telemetry, including a deliberately mismatched pack in the battery dialog.

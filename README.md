@@ -6,7 +6,9 @@ Full-screen altitude, vario and flight instruments for sailplanes and motor glid
 
 [Download the release ZIP](https://github.com/bliatun-code/SoarDeck/releases/download/soardeck-2026.12-v1/SoarDeck-2026.12-v1.zip) · [English setup](docs/Configuration.md) · [Norsk oppsett](docs/Konfigurasjon-norsk.md)
 
-![Deck with Multiplex Heron](docs/images/02-deck-heron-photo.png)
+![Multiplex Heron in Deck view at 22 m, climbing at 1.8 m/s with 92% remaining](docs/images/02-deck-heron-photo.png)
+
+The screenshots show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU simulator with example telemetry. The Heron above gets its 92% reading from **Percent sensor**. [See a partly charged pack with Smart Fuel](docs/Configuration.md#smart-fuel).
 
 ## Set up for your flight
 
@@ -20,11 +22,11 @@ Full-screen altitude, vario and flight instruments for sailplanes and motor glid
 
 ![Classic sailplane without a picture](docs/images/07-classic-sailplane-instruments.png)
 
-Add pitot airspeed, GPS ground speed and receiver readings if you have the sensors. The [illustrated walkthrough](docs/Walkthrough.md) and [Norwegian guide](docs/Bildeguide-norsk.md) show all 16 layouts with example telemetry from the ETHOS simulator.
+Add pitot airspeed, GPS ground speed and receiver readings if you have the sensors. Compare all 16 layouts in the [illustrated walkthrough](docs/Walkthrough.md) or [norsk bildeguide](docs/Bildeguide-norsk.md).
 
 ## Flight log
 
-Review altitude, climb, sink and the longest continuous glide. Motor gliders also show motor time and can mark motor runs in the altitude history. The flight count stays with the model. Flight details last until a restart or model change. [Set up logging](docs/Configuration.md#flight-log).
+Review altitude, climb, sink and the longest continuous glide. Motor gliders also show motor time and can mark motor runs in the altitude history. The flight count stays with the model. Flight details last until a restart or model change. [Set up logging](docs/Configuration.md#flight-log) or [read an example flight log](docs/Walkthrough.md#review-a-flight).
 
 ## Install
 

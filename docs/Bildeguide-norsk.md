@@ -2,13 +2,11 @@
 
 [Hjem](../README.md) · [Full oppsettsveiledning](Konfigurasjon-norsk.md) · [English](Walkthrough.md)
 
-De 16 oppsettene viser SoarDeck **2026.12-v1** i X20RS-EU-simulatoren med ETHOS **26.2.1**. Sensorverdiene og historikken er eksempler. Velg måling og enhet for din modell. Etter nytt sensorsøk i ETHOS kan du bruke [Remap sensors](Konfigurasjon-norsk.md#sensor-setup).
+Alle skjermbildene viser SoarDeck **2026.12-v1** i X20RS-EU-simulatoren med ETHOS **26.2.1**. Telemetrien, historikken og flyloggen er eksempler. Velg måling og enhet for din modell. Etter nytt sensorsøk i ETHOS kan du bruke [Remap sensors](Konfigurasjon-norsk.md#sensor-setup).
 
 ## 1. Rent seilfly med bilde
 
-Velg **Model type = Sailplane**, **Model image = Selected model**, **Units = Metric**.
-Bildet hentes fra valgt ETHOS-modell. Her brukes simulatorens seilflybilde.
-Motorbatterifeltet fjernes, og seilflyinstrumentene bruker plassen.
+Velg **Model type → Sailplane** og **Units → Metric**. Under **Model image** kan du hente modellbildet fra ETHOS med **Selected model** eller velge en bildefil med **Image file**, slik som i galleriet. Seilflyinstrumentene bruker plassen som ellers er satt av til motorbatteriet.
 
 | Felt | Eksempelkilde | Måling fra |
 | --- | --- | --- |
@@ -27,7 +25,7 @@ Eldre **VARI-H** er et S.Port-alternativ. Sensor og mottakerport må bruke kompa
 
 ## 2. Multiplex Heron med motorbatteri
 
-Velg **Model type → Motor glider** og **Model image → Selected model**. Legg inn bildet på modellen i ETHOS. Galleriet viser **92 %** fra **Percent sensor**. For samme visning fyller du inn batteridata, velger **Motor battery → Remaining from → Percent sensor** og setter den målte prosenten som **Percent source**.
+Velg **Model type → Motor glider** og velg bildet av Heron under **Model image**. I galleriet med 16 oppsett viser Heron **92 %** fra **Percent sensor**. For samme visning fyller du inn batteridata, velger **Motor battery → Remaining from → Percent sensor** og setter den målte prosenten som **Percent source**.
 
 Har du LiPo eller LiHV og en strømmåler, kan du prøve **Smart Fuel**, som er standard ved nytt oppsett. Fyll ut feltene for pakken du faktisk bruker.
 
@@ -43,19 +41,17 @@ Med motoren av venter du på kontrollen på ti sekunder. En delvis ladet pakke k
 
 ### Les batterisjekken
 
-Med **Consumed mAh** forklarer **Accept battery...** hva du bør sjekke når SoarDeck stopper godkjenningen. I dette
-eksemplet er målt pakkespenning for lav for celletallet som er satt. Sammenlign oppsettet i
-dialogen med det faktiske batteriet før du prøver igjen. [Batterioppsett](Konfigurasjon-norsk.md#konfigurer-motorbatteriet).
+Med **Consumed mAh** kan du åpne **Accept battery...** for å se hvorfor SoarDeck stopper godkjenningen. I dette eksemplet har vi med vilje valgt feil celletall. Målt spenning på **12,30 V** delt på **6 celler** gir bare **2,05 V per celle**. Sjekk merkingen på batteriet, kjemi, celletall og spenningskilde før du prøver igjen. [Batterioppsett](Konfigurasjon-norsk.md#konfigurer-motorbatteriet).
 
-![Batterisjekken i SoarDeck viser batterioppsett og målt spenning](images/battery-check-detail.png)
+![Batterisjekken viser et oppsett for 6S LiPo og en målt spenning på 12,30 V](images/battery-check-detail.png)
 
 ### Motor ready og Motor on
 
 Med **Switch + throttle** vises **Motor ready** når motorbryteren er på. Når gassen passerer den
 valgte grensen, vises **Motor on**. Det skraverte feltet i **Altitude history** markerer
-motorperioden. [Sett opp motorregistrering](Konfigurasjon-norsk.md#motorregistrering-med-bryter-og-gass).
+motorperioden. Her bruker Heron **Smart Fuel** med et 3S LiPo-batteri på 2200 mAh. [Sett opp motorregistrering](Konfigurasjon-norsk.md#motorregistrering-med-bryter-og-gass).
 
-| Bryter på, lav gass | Gass over grensen |
+| Motor ready · 0 s motortid | Motor on · 10 s motortid |
 | --- | --- |
 | ![Motor ready med gassen under grensen](images/motor-ready.png) | ![Motor on med markert motorperiode i høydehistorikken](images/motor-on.png) |
 
@@ -67,7 +63,7 @@ tilbake til instrumentene. [Sett opp flyloggen](Konfigurasjon-norsk.md#flylogg).
 
 ![Flyloggen i SoarDeck viser høyde- og variografer etter en motorgliderflyging](images/flight-log.png)
 
-Bildene av batterisjekk, motorstatus og logg viser en tidligere SoarDeck-versjon med eksempeltelemetri i X20RS-simulatoren. Dagens flylogg viser også **LONGEST GLIDE**.
+Heron fløy i **37 sekunder** med **12 sekunder** motortid. **LONGEST GLIDE** viser at den lengste sammenhengende glideflukten varte i **20 sekunder**.
 
 ## 3. Bare instrumenter og valgfrie fartssensorer
 
@@ -88,45 +84,47 @@ Begynn med **Vario scale ±5 m/s** eller prøv **±1,5 m/s** for små modeller. 
 
 ## 5. Alle 16 oppsett
 
+Hver stil viser et rent seilfly til venstre og Heron til høyre. Første rad viser modellbildene. I andre rad er **Model image → Hidden** valgt. Alle de 16 eksemplene viser 22 m over startstedet og en stigning på 1,8 m/s.
+
 ### Deck
 
 | Seilfly med bilde | Heron med bilde |
 | --- | --- |
-| ![Deck sailplane](images/01-deck-sailplane-photo.png) | ![Deck Heron](images/02-deck-heron-photo.png) |
+| ![Seilfly med bilde i Deck](images/01-deck-sailplane-photo.png) | ![Heron med bilde i Deck](images/02-deck-heron-photo.png) |
 
 | Seilfly, instrumenter | Heron, instrumenter |
 | --- | --- |
-| ![Deck sailplane instruments](images/03-deck-sailplane-instruments.png) | ![Deck Heron instruments](images/04-deck-heron-instruments.png) |
+| ![Seilfly uten bilde i Deck](images/03-deck-sailplane-instruments.png) | ![Heron uten bilde i Deck](images/04-deck-heron-instruments.png) |
 
 ### Classic
 
 | Seilfly med bilde | Heron med bilde |
 | --- | --- |
-| ![Classic sailplane](images/05-classic-sailplane-photo.png) | ![Classic Heron](images/06-classic-heron-photo.png) |
+| ![Seilfly med bilde i Classic](images/05-classic-sailplane-photo.png) | ![Heron med bilde i Classic](images/06-classic-heron-photo.png) |
 
 | Seilfly, instrumenter | Heron, instrumenter |
 | --- | --- |
-| ![Classic sailplane instruments](images/07-classic-sailplane-instruments.png) | ![Classic Heron instruments](images/08-classic-heron-instruments.png) |
+| ![Seilfly uten bilde i Classic](images/07-classic-sailplane-instruments.png) | ![Heron uten bilde i Classic](images/08-classic-heron-instruments.png) |
 
 ### Thermal
 
 | Seilfly med bilde | Heron med bilde |
 | --- | --- |
-| ![Thermal sailplane](images/09-thermal-sailplane-photo.png) | ![Thermal Heron](images/10-thermal-heron-photo.png) |
+| ![Seilfly med bilde i Thermal](images/09-thermal-sailplane-photo.png) | ![Heron med bilde i Thermal](images/10-thermal-heron-photo.png) |
 
 | Seilfly, instrumenter | Heron, instrumenter |
 | --- | --- |
-| ![Thermal sailplane instruments](images/11-thermal-sailplane-instruments.png) | ![Thermal Heron instruments](images/12-thermal-heron-instruments.png) |
+| ![Seilfly uten bilde i Thermal](images/11-thermal-sailplane-instruments.png) | ![Heron uten bilde i Thermal](images/12-thermal-heron-instruments.png) |
 
 ### Daylight
 
 | Seilfly med bilde | Heron med bilde |
 | --- | --- |
-| ![Daylight sailplane](images/13-daylight-sailplane-photo.png) | ![Daylight Heron](images/14-daylight-heron-photo.png) |
+| ![Seilfly med bilde i Daylight](images/13-daylight-sailplane-photo.png) | ![Heron med bilde i Daylight](images/14-daylight-heron-photo.png) |
 
 | Seilfly, instrumenter | Heron, instrumenter |
 | --- | --- |
-| ![Daylight sailplane instruments](images/15-daylight-sailplane-instruments.png) | ![Daylight Heron instruments](images/16-daylight-heron-instruments.png) |
+| ![Seilfly uten bilde i Daylight](images/15-daylight-sailplane-instruments.png) | ![Heron uten bilde i Daylight](images/16-daylight-heron-instruments.png) |
 
 ## Sensorreferanser
 

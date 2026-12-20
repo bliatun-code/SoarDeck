@@ -48,14 +48,16 @@ Finn sensorene i **ETHOS → Telemetry** først. Velg modelltype og åpne **Conf
 3. Velg **Apply...**, kontroller antall endringer og bekreft med **Apply changes**. **Cancel** lar lagrede koblinger stå. **Clear** forkaster forslaget. Remap sensors beholder batterimetoden. Sjekk brytere, gass og andre manuelle valg separat.
 4. Etter bytte av høydekilde nullstiller du høyden på bakken. Etter bytte av batterikilde må du vente på ny batterikontroll. Mangler mAh, opprett en **Consumption**-sensor fra riktig strømkilde i ETHOS og søk på nytt.
 
-![Remap sensors i Configure widget på X20RS-simulator med eksempelsensorer](images/sensor-remap.png)
+![Remap sensors med SFAlt som høydekilde og SFVSpd som kilde for vertikalfart](images/sensor-remap.png)
+
+Bildene viser SoarDeck **2026.12-v1** i X20RS-EU-simulatoren med ETHOS **26.2.1**. Over ser du kontroll av eksisterende koblinger. De fire trinnene under viser **Suggest sensors** i et nytt oppsett. Navn og antall treff avhenger av modellen din.
 
 <table>
-<tr><td><img src="images/sensor-setup-menu.png" alt="SoarDeck konfigurasjon og versjon"><br><b>Åpne Sensor setup</b></td><td><img src="images/sensor-setup-scan.png" alt="Sensorforslag"><br><b>Finn passende sensorer</b></td></tr>
-<tr><td><img src="images/sensor-setup-choices.png" alt="Valg mellom passende radiosignalkilder"><br><b>Velg mellom flere treff</b></td><td><img src="images/sensor-setup-confirm.png" alt="Bekreftelse før lagring"><br><b>Bekreft før lagring</b></td></tr>
+<tr><td><img src="images/sensor-setup-menu.png" alt="Configure widget med Advanced settings av"><br><b>1. Åpne Sensor setup</b></td><td><img src="images/sensor-setup-scan.png" alt="Fem foreslåtte kilder og fire felt som krever et valg"><br><b>2. Velg Suggest sensors</b></td></tr>
+<tr><td><img src="images/sensor-setup-choices.png" alt="Link / Rx VFR gir valget mellom RSSI og VFR"><br><b>3. Velg VFR for å vise prosent</b></td><td><img src="images/sensor-setup-confirm.png" alt="Use suggestions lagrer seks valgte kilder"><br><b>4. Sjekk antallet før du lagrer</b></td></tr>
 </table>
 
-De fire bildene med sensorforslag viser SoarDeck 2026.11-v3 i ETHOS 26.2.0 RC2-simulatoren for X20RS med eksempelsensorer. Navn og antall treff avhenger av modellen din.
+Når du velger **VFR** i tillegg til de fem forslagene, lagrer **Use suggestions** seks koblinger. Høydekilden står fortsatt tom i eksemplet. Velg høyde fra samme barometer som gir **VSpeed** før du flyr.
 
 ## Velg høyde og VSpeed
 
@@ -160,9 +162,9 @@ SoarDeck sammenligner anslaget fra hvilespenningen med kapasiteten minus forbruk
 | 50 til 69 % | Gult **ACCEPT PACK**, enkeltpip hvert femte sekund | Kontroller pakken. Velg **Accept battery... → Confirm** for å få grønn indikator og slå av startpipet. |
 | Under 50 % | Rødt **LOW START**, gjentatte dobbeltpip | Startvarslet kan ikke avstilles med godkjenning. |
 
-![Eksempel på gul start ved 60 % i ETHOS-simulatoren](images/smart-fuel-start.png)
+![Smart Fuel viser gult ACCEPT PACK ved 60 %, 23,2 V og 1980 mAh igjen](images/smart-fuel-start.png)
 
-En pakke på 3300 mAh med 60 % ved start har omtrent 1980 mAh igjen. Godkjenning beholder denne verdien. Etter ytterligere 100 mAh forbruk gjenstår 1880 mAh, omtrent 57 %. Når spenningen stiger i glideflukt, øker ikke restkapasiteten.
+6S-pakken på 3300 mAh i bildet starter på 60 % med 1980 mAh igjen. Godkjenning beholder denne verdien. Etter ytterligere 100 mAh forbruk gjenstår 1880 mAh, omtrent 57 %. Når spenningen stiger i glideflukt, øker ikke restkapasiteten.
 
 Under **Advanced settings → Motor battery** kan du justere **Smart warning** (normalt 70 %) og **Smart critical** (50 %). Critical holdes lavest. En gul start kan ikke lenger godkjennes hvis nivået faller under critical. Vanlig forbruk ned gjennom 70 % utløser ingen startvarsling. **Audio / alerts → Low motor battery** styrer et eget varsel ved **Battery reserve** (normalt 30 %). Reservegrensen kan overstyre grønn visning.
 

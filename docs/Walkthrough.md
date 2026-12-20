@@ -2,13 +2,11 @@
 
 [Home](../README.md) · [Full setup guide](Configuration.md) · [Norsk](Bildeguide-norsk.md)
 
-The 16 layouts show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU simulator. The sensor values and history are illustrative. Use your model's own sources and units. If you have rediscovered the sensors in ETHOS, start with [Remap sensors](Configuration.md#sensor-setup).
+All screenshots show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU simulator. The telemetry, history and flight log are examples. Use your model's own sources and units. If you have rediscovered the sensors in ETHOS, start with [Remap sensors](Configuration.md#sensor-setup).
 
 ## 1. Sailplane with a picture
 
-Choose **Model type = Sailplane**, **Model image = Selected model**, **Units = Metric**.
-Use the selected ETHOS model's picture. The example uses a sailplane picture.
-The motor-battery area disappears and the sailplane instruments use the available space.
+Choose **Model type → Sailplane** and **Units → Metric**. Under **Model image**, choose **Selected model** to use the ETHOS model picture or **Image file** to select a picture as in the gallery. The sailplane instruments use the space otherwise reserved for the motor battery.
 
 | SoarDeck field | Example source | Hardware / origin |
 | --- | --- | --- |
@@ -26,7 +24,7 @@ An older VARI-H is an S.Port alternative. Match the sensor and receiver port pro
 
 ## 2. Multiplex Heron with a motor battery
 
-Choose **Model type → Motor glider** and **Model image → Selected model**. Assign the picture in ETHOS. The gallery shows **92%** from **Percent sensor**. To reproduce that display, enter the pack details, choose **Motor battery → Remaining from → Percent sensor** and select the measured percentage under **Percent source**.
+Choose **Model type → Motor glider** and select the Heron picture under **Model image**. The 16-layout gallery shows **92%** from **Percent sensor** on the Heron. To reproduce that display, enter the pack details, choose **Motor battery → Remaining from → Percent sensor** and select the measured percentage under **Percent source**.
 
 For a LiPo or LiHV pack with a current meter, try **Smart Fuel**, the default on new setups. Fill in these fields for the actual battery.
 
@@ -42,19 +40,17 @@ With the motor off, wait for the 10-second check. A partly charged pack can star
 
 ### Read a battery check
 
-With **Consumed mAh**, **Accept battery...** explains what to check when SoarDeck blocks approval. In this example,
-the measured pack voltage is too low for the configured cell count. Compare the displayed setup
-with the actual pack before trying again. [Battery setup](Configuration.md#set-the-motor-battery).
+With **Consumed mAh**, open **Accept battery...** to see why SoarDeck blocked approval. This separate example uses a deliberately mismatched setup. A reading of **12.30 V** divided by the configured **6 cells** gives just **2.05 V per cell**. Check the battery label, chemistry, cell count and voltage source before trying again. [Battery setup](Configuration.md#set-the-motor-battery).
 
-![SoarDeck battery check showing the configured pack and measured voltage](images/battery-check-detail.png)
+![The battery check shows a 6S LiPo setup and a reading of 12.30 V](images/battery-check-detail.png)
 
 ### Motor ready and Motor on
 
 With **Switch + throttle**, the armed switch shows **Motor ready**. Raising the throttle past
 the selected threshold shows **Motor on**. The shaded area in **Altitude history** marks the
-motor run. [Set up motor detection](Configuration.md#motor-detection-with-a-switch-and-throttle).
+motor run. Here the Heron uses **Smart Fuel** with a 3S, 2200 mAh LiPo. [Set up motor detection](Configuration.md#motor-detection-with-a-switch-and-throttle).
 
-| Switch on, throttle low | Throttle above the threshold |
+| Motor ready · 0 s of motor time | Motor on · 10 s of motor time |
 | --- | --- |
 | ![Motor ready with throttle below the threshold](images/motor-ready.png) | ![Motor on with a shaded band in altitude history](images/motor-on.png) |
 
@@ -66,7 +62,7 @@ times separately. The altitude and vario graphs include the glide after the moto
 
 ![SoarDeck flight log showing altitude and vario graphs after a motor-glider flight](images/flight-log.png)
 
-The battery dialog, motor status and log images show earlier SoarDeck displays with example telemetry in the X20RS simulator. The current flight log also shows **LONGEST GLIDE**.
+The Heron flew for **37 seconds** with **12 seconds** of motor time. **LONGEST GLIDE** shows the longest uninterrupted glide, **20 seconds**.
 
 ## 3. Instruments and optional speed readings
 
@@ -87,7 +83,7 @@ Start with **Vario scale ±5 m/s** or try **±1.5 m/s** for small gliders. Under
 
 ## 5. The 16 layouts
 
-Each row shows the same style in four configurations. Click any image for the full-resolution simulator capture.
+Each style shows a sailplane on the left and the Heron on the right. The first row includes the model pictures. The second shows **Model image → Hidden**. All 16 examples show a relative altitude of 22 m and a climb rate of 1.8 m/s.
 
 ### Deck
 
