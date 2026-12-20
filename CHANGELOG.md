@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12-v2 - 2026-12-20
+
+- Daylight now uses a darker outline and terminal for the motor battery, both with the model picture and with the picture hidden.
+- On smaller full-screen displays, Classic, Thermal and Daylight keep all four edges of the battery outline visible.
+
 ## 2026.12-v1 - 2026-12-20
 
 - Start on a slope with **Height only**. Choose a height and direction relative to launch. Automatic also supports a two-second motor trigger. A telemetry gap after **End flight** no longer rearms the timer.

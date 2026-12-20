@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Full setup guide](Configuration.md) · [Norsk](Bildeguide-norsk.md)
 
-All screenshots show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU simulator. The telemetry, history and flight log are examples. Use your model's own sources and units. If you have rediscovered the sensors in ETHOS, start with [Remap sensors](Configuration.md#sensor-setup).
+The [screenshots](images/README.md) come from the X20RS-EU simulator running ETHOS 26.2.1. The telemetry, history and flight log are examples. Use your model's own sources and units. If you have rediscovered the sensors in ETHOS, start with [Remap sensors](Configuration.md#sensor-setup).
 
 ## 1. Sailplane with a picture
 
@@ -116,6 +116,8 @@ Each style shows a sailplane on the left and the Heron on the right. The first r
 | ![Thermal sailplane instruments](images/11-thermal-sailplane-instruments.png) | ![Thermal Heron instruments](images/12-thermal-heron-instruments.png) |
 
 ### Daylight
+
+Look for the dark battery outline and terminal on the Heron. With the picture shown, the gauge sits at the bottom left. Select **Hidden** to move it to the right below the vario.
 
 | Sailplane with picture | Heron with picture |
 | --- | --- |

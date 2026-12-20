@@ -1,6 +1,6 @@
 # Configure SoarDeck
 
-**SoarDeck 2026.12-v1** · Suite **26.12.1** · [Illustrated walkthrough](Walkthrough.md)
+**SoarDeck 2026.12-v2** · Suite **26.12.2** · [Illustrated walkthrough](Walkthrough.md)
 
 [Norsk](Konfigurasjon-norsk.md) · [Overview and installation](../README.md)
 
@@ -15,6 +15,8 @@ Open **Configure widget → Model / appearance** and choose **Sailplane** or **M
 - **Display style** offers Deck for live values, maximum altitude and time-weighted climb, Classic for round instruments, Thermal for a larger average and history, and Daylight for a light background.
 - **Model image** offers Selected model for the ETHOS picture, Image file for your own file and Hidden for an instrument-only view.
 - **Units** offers Metric (m, m/s and km/h) and Imperial (ft, ft/min and mph).
+
+On motor gliders, **Classic**, **Thermal** and **Daylight** keep the full battery outline visible on smaller screens. **Daylight** uses a darker outline and terminal against its light background. **Deck** uses a horizontal bar. [Compare Daylight with and without a picture](Walkthrough.md#daylight).
 
 The picture can be a BMP file from FrSky Suite's Image manager or an ordinary
 **8-bit RGB/RGBA PNG**, preferably with a transparent background.
@@ -50,7 +52,7 @@ Discover the sensors in **ETHOS → Telemetry** first. Choose the model type and
 
 ![Remap sensors with SFAlt selected for altitude and SFVSpd for vertical speed](images/sensor-remap.png)
 
-The screenshots show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU simulator. The example above reviews existing links. The four steps below show **Suggest sensors** on a new setup. Names and match counts depend on your model.
+The [screenshots](images/README.md) come from the X20RS-EU simulator running ETHOS 26.2.1. The example above reviews existing links. The four steps below show **Suggest sensors** on a new setup. Names and match counts depend on your model.
 
 <table>
 <tr><td><img src="images/sensor-setup-menu.png" alt="Configure widget with Advanced settings off"><br><b>1. Open Sensor setup</b></td><td><img src="images/sensor-setup-scan.png" alt="Five suggested sources and four fields that need a choice"><br><b>2. Choose Suggest sensors</b></td></tr>

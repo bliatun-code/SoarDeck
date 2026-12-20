@@ -2,7 +2,7 @@
 
 [Hjem](../README.md) · [Full oppsettsveiledning](Konfigurasjon-norsk.md) · [English](Walkthrough.md)
 
-Alle skjermbildene viser SoarDeck **2026.12-v1** i X20RS-EU-simulatoren med ETHOS **26.2.1**. Telemetrien, historikken og flyloggen er eksempler. Velg måling og enhet for din modell. Etter nytt sensorsøk i ETHOS kan du bruke [Remap sensors](Konfigurasjon-norsk.md#sensor-setup).
+[Skjermbildene](images/README.md) er fra X20RS-EU-simulatoren med ETHOS 26.2.1. Telemetrien, historikken og flyloggen er eksempler. Velg måling og enhet for din modell. Etter nytt sensorsøk i ETHOS kan du bruke [Remap sensors](Konfigurasjon-norsk.md#sensor-setup).
 
 ## 1. Rent seilfly med bilde
 
@@ -117,6 +117,8 @@ Hver stil viser et rent seilfly til venstre og Heron til høyre. Første rad vis
 | ![Seilfly uten bilde i Thermal](images/11-thermal-sailplane-instruments.png) | ![Heron uten bilde i Thermal](images/12-thermal-heron-instruments.png) |
 
 ### Daylight
+
+Se etter den mørke batterirammen og polen på Heron. Med modellbildet synlig ligger batteriet nederst til venstre. Med **Hidden** flyttes det til høyre under variometeret.
 
 | Seilfly med bilde | Heron med bilde |
 | --- | --- |

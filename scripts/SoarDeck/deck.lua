@@ -939,7 +939,7 @@ do
         if type(system.playTone)=="function" then pcall(system.playTone,1650,120,0) end
     end
 end
-local VERSION = "2026.12-v1"
+local VERSION = "2026.12-v2"
 local Soar = (function()
     local M = {}
     function M.finite(n) return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge end
@@ -2006,10 +2006,19 @@ local SoarRender = (function()
         if c.data.motorActive == false then return "MOTOR OFF", c.p.muted end
         return "MOTOR --", c.p.muted
     end
+    -- Snap the two outer edges before insetting one physical pixel on smaller screens.
+    local function batteryEdges(start, size, scale)
+        if scale >= 1 then return start, start + size - 1, 1 end
+        local pixel = 1 / scale
+        return floor(start * scale + 0.5) * pixel, (floor((start + size) * scale + 0.5) - 1) * pixel, pixel
+    end
     local function batterySegments(c, x, y, w, h, percent, color)
-        c:rect(x, y, w, 1, c.p.line); c:rect(x, y + h - 1, w, 1, c.p.line)
-        c:rect(x, y, 1, h, c.p.line); c:rect(x + w - 1, y, 1, h, c.p.line)
-        c:rect(x + w, y + h * 0.3, 4, h * 0.4, c.p.line)
+        local edge = c.cfg.style == 4 and c.p.muted or c.p.line
+        local left, right, dx = batteryEdges(x, w, c.sx)
+        local top, bottom, dy = batteryEdges(y, h, c.sy)
+        c:rect(x, top, w, dy, edge); c:rect(x, bottom, w, dy, edge)
+        c:rect(left, y, dx, h, edge); c:rect(right, y, dx, h, edge)
+        c:rect(x + w, y + h * 0.3, 4, h * 0.4, edge)
         local inner = w - 8
         for i = 1, 10 do
             local bx, bw = x + 4 + (i - 1) * inner / 10, inner / 10 - 2

@@ -1,6 +1,6 @@
 # SoarDeck example images
 
-All 26 screenshots show **SoarDeck 2026.12-v1** in the **ETHOS 26.2.1 X20RS-EU** simulator. These are full, unretouched 800 × 480 captures from December 2026. Sensor readings, history and flight records are illustrative.
+The screenshots come from the **X20RS-EU simulator running ETHOS 26.2.1**. Both Daylight motor glider views and the Sensor setup menu show **SoarDeck 2026.12-v2**. The remaining 23 screenshots were captured in 2026.12-v1 and still match the current views. These are full, unretouched 800 × 480 captures from December 2026. Sensor readings, history and flight records are illustrative.
 
 ## Instruments and flight log
 

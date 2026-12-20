@@ -2,13 +2,13 @@
 
 Full-screen altitude, vario and flight instruments for sailplanes and motor gliders on FrSky ETHOS.
 
-**SoarDeck 2026.12-v1** · Suite **26.12.1**
+**SoarDeck 2026.12-v2** · Suite **26.12.2**
 
-[Download the release ZIP](https://github.com/bliatun-code/SoarDeck/releases/download/soardeck-2026.12-v1/SoarDeck-2026.12-v1.zip) · [English setup](docs/Configuration.md) · [Norsk oppsett](docs/Konfigurasjon-norsk.md)
+[Download the release ZIP](https://github.com/bliatun-code/SoarDeck/releases/download/soardeck-2026.12-v2/SoarDeck-2026.12-v2.zip) · [Release notes](https://github.com/bliatun-code/SoarDeck/releases/tag/soardeck-2026.12-v2) · [English setup](docs/Configuration.md) · [Norsk oppsett](docs/Konfigurasjon-norsk.md)
 
 ![Multiplex Heron in Deck view at 22 m, climbing at 1.8 m/s with 92% remaining](docs/images/02-deck-heron-photo.png)
 
-The screenshots show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU simulator with example telemetry. The Heron above gets its 92% reading from **Percent sensor**. [See a partly charged pack with Smart Fuel](docs/Configuration.md#smart-fuel).
+The [screenshots](docs/images/README.md) come from the X20RS-EU simulator running ETHOS 26.2.1. Telemetry values are examples. The Heron above gets its 92% reading from **Percent sensor**. [See a partly charged pack with Smart Fuel](docs/Configuration.md#smart-fuel).
 
 ## Set up for your flight
 
@@ -22,6 +22,10 @@ The screenshots show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU si
 
 ![Classic sailplane without a picture](docs/images/07-classic-sailplane-instruments.png)
 
+In **Daylight**, the motor battery has a darker outline and terminal. With the picture hidden, look for the battery below the vario on the right.
+
+![Heron at 92% charge in Daylight with the model picture hidden](docs/images/16-daylight-heron-instruments.png)
+
 Add pitot airspeed, GPS ground speed and receiver readings if you have the sensors. Compare all 16 layouts in the [illustrated walkthrough](docs/Walkthrough.md) or [norsk bildeguide](docs/Bildeguide-norsk.md).
 
 ## Flight log
@@ -31,7 +35,7 @@ Review altitude, climb, sink and the longest continuous glide. Motor gliders als
 ## Install
 
 1. Back up your models and the entire `/scripts/` folder, including the loose settings and counter files. Older versions may reject the new settings. [Check the rollback instructions](docs/Configuration.md#after-updating).
-2. Download **SoarDeck-2026.12-v1.zip** from [Releases](https://github.com/bliatun-code/SoarDeck/releases/latest). Connect the radio's script storage in FrSky Suite.
+2. Download **SoarDeck-2026.12-v2.zip** from [Releases](https://github.com/bliatun-code/SoarDeck/releases/latest). Connect the radio's script storage in FrSky Suite.
 3. Open **Lua library → Install Lua Scripts**, select the ZIP and click **Install scripts**.
 4. Restart ETHOS. Keep an existing widget or add **SoarDeck** to a full-screen area.
 5. Open **Configure widget**, select the model type and check your sensors. For a motor glider, enter the battery chemistry, cells and capacity. To show the tuning fields, enable **Advanced settings** and reopen Configure.

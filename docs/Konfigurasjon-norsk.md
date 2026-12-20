@@ -1,6 +1,6 @@
 # Konfigurere SoarDeck
 
-**SoarDeck 2026.12-v1** · Suite **26.12.1** · [Bildeguide](Bildeguide-norsk.md)
+**SoarDeck 2026.12-v2** · Suite **26.12.2** · [Bildeguide](Bildeguide-norsk.md)
 
 [English](Configuration.md) · [Oversikt og installasjon](../README.md)
 
@@ -15,6 +15,8 @@ Lagrede metoder og kilder beholdes. Kontroller målingene i Configure, særlig h
 - **Display style** gir Deck med øyeblikksverdier, maksimal høyde og tidsveid snitt, Classic med runde instrumenter, Thermal med større snitt og historikk og Daylight med lys bakgrunn.
 - **Model image** gir Selected model for ETHOS-bildet, Image file for egen fil og Hidden for ren instrumentvisning.
 - **Units** gir Metric (m, m/s og km/t) og Imperial (ft, ft/min og mph).
+
+På motorseilfly viser **Classic**, **Thermal** og **Daylight** hele batterirammen også på mindre skjermer. **Daylight** bruker en mørkere ramme og pol mot den lyse bakgrunnen. **Deck** har en liggende indikator. [Se Daylight med og uten modellbilde](Bildeguide-norsk.md#daylight).
 
 Bildet kan være en BMP-fil fra Image manager i FrSky Suite eller en vanlig
 **8-bit RGB/RGBA PNG**, gjerne med gjennomsiktig bakgrunn. Bildet kan ha høyst
@@ -50,7 +52,7 @@ Finn sensorene i **ETHOS → Telemetry** først. Velg modelltype og åpne **Conf
 
 ![Remap sensors med SFAlt som høydekilde og SFVSpd som kilde for vertikalfart](images/sensor-remap.png)
 
-Bildene viser SoarDeck **2026.12-v1** i X20RS-EU-simulatoren med ETHOS **26.2.1**. Over ser du kontroll av eksisterende koblinger. De fire trinnene under viser **Suggest sensors** i et nytt oppsett. Navn og antall treff avhenger av modellen din.
+[Skjermbildene](images/README.md) er fra X20RS-EU-simulatoren med ETHOS 26.2.1. Over ser du kontroll av eksisterende koblinger. De fire trinnene under viser **Suggest sensors** i et nytt oppsett. Navn og antall treff avhenger av modellen din.
 
 <table>
 <tr><td><img src="images/sensor-setup-menu.png" alt="Configure widget med Advanced settings av"><br><b>1. Åpne Sensor setup</b></td><td><img src="images/sensor-setup-scan.png" alt="Fem foreslåtte kilder og fire felt som krever et valg"><br><b>2. Velg Suggest sensors</b></td></tr>
