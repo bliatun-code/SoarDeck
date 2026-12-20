@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12-v1 - 2026-12-20
+
+- Start on a slope with **Height only**. Choose a height and direction relative to launch. Automatic also supports a two-second motor trigger. A telemetry gap after **End flight** no longer rearms the timer.
+- New motor-glider setups use **Smart Fuel** for LiPo or LiHV. Enter chemistry, cells and capacity on first setup. Existing battery selections are preserved.
+- Check partially charged batteries with adjustable start warnings. Smart Fuel can use the lower estimate after a large discrepancy and resume after temporary counter or current loss. A falling counter still requires a separate check.
+- Use **Remap sensors** after rediscovery in ETHOS. See missing, offline, stale or incompatible sources in Configure. SoarDeck retries failed setup copies.
+- Choose **±1.5 m/s** for small models. Deck shows maximum altitude and average climb. Thermal gives the average more room. Flight log records the longest continuous glide.
+- Back up models and scripts before updating. Earlier versions cannot read all new settings.
+
 ## 2026.11-v5 - 2026-11-16
 
 - New setting **Flight start** (Configure widget → Flight / motor): **Manual** works as before; **Automatic** starts the flight when the motor runs or the model is 15 m above zero. It applies when no **Flight active switch** is selected.

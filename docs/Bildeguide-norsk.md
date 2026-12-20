@@ -2,9 +2,7 @@
 
 [Hjem](../README.md) · [Full oppsettsveiledning](Konfigurasjon-norsk.md) · [English](Walkthrough.md)
 
-De 16 oppsettseksemplene viser SoarDeck 2026.10-v1 i **ETHOS 26.1.2 / X20RS, 800 × 480**.
-Telemetrien er eksempeldata. Sensorene under beskriver hvordan du kan bygge tilsvarende oppsett; det er ikke målinger fra tilkoblet utstyr.
-Kildenavn kan være endret i ETHOS. Velg riktig måling og enhet, også når flere sensorer tilbyr samme navn.
+De 16 oppsettene viser SoarDeck **2026.12-v1** i X20RS-EU-simulatoren med ETHOS **26.2.1**. Sensorverdiene og historikken er eksempler. Velg måling og enhet for din modell. Etter nytt sensorsøk i ETHOS kan du bruke [Remap sensors](Konfigurasjon-norsk.md#sensor-setup).
 
 ## 1. Rent seilfly med bilde
 
@@ -16,10 +14,10 @@ Motorbatterifeltet fjernes, og seilflyinstrumentene bruker plassen.
 | --- | --- | --- |
 | Altitude source | Altitude — m | Integrert barovario, for eksempel ARCHER Plus GR8 |
 | VSpeed source | VSpeed — m/s | Samme barovario |
-| RX voltage | RxBatt — V | Mottakerforsyning, 5,2 V i eksemplet |
-| Link / Rx VFR | Rx VFR — % | Mottakerens linkmåling, 99 % |
-| TX voltage | TX battery — V | Radioens batterikilde, 8,1 V |
-| Flight timer from / ETHOS timer | ETHOS timer / Flight timer — s | Valgt radiotimer, 07:17 |
+| RX voltage | RxBatt — V | Mottakerforsyning |
+| Link / Rx VFR | Rx VFR — % | Mottakerens linkmåling |
+| TX voltage | TX battery — V | Radioens batterikilde |
+| Flight timer from / ETHOS timer | ETHOS timer / Flight timer — s | Valgt radiotimer |
 | Flight active switch | Flight | Bryter for appens flygestatus |
 
 Du trenger verken motorbatterisensor, pitot eller GPS til dette oppsettet.
@@ -29,33 +27,23 @@ Eldre **VARI-H** er et S.Port-alternativ. Sensor og mottakerport må bruke kompa
 
 ## 2. Multiplex Heron med motorbatteri
 
-Velg **Model type = Motor glider** og **Model image = Selected model**, og legg Heron-bildet på den aktuelle ETHOS-modellen.
-Det kompakte batterifeltet gir plass til seilflyinstrumentene. Dette er et mulig eksempeloppsett, ikke en opplysning om hvilken mottaker eller ESC Heron-modellen faktisk har.
-Behold baro-, RX-, link- og timerkildene over og legg til:
+Velg **Model type → Motor glider** og **Model image → Selected model**. Legg inn bildet på modellen i ETHOS. Galleriet viser **92 %** fra **Percent sensor**. For samme visning fyller du inn batteridata, velger **Motor battery → Remaining from → Percent sensor** og setter den målte prosenten som **Percent source**.
 
-| Felt | Eksempelvalg | Forklaring |
+Har du LiPo eller LiHV og en strømmåler, kan du prøve **Smart Fuel**, som er standard ved nytt oppsett. Fyll ut feltene for pakken du faktisk bruker.
+
+| Felt | Eksempel | Hva du sjekker |
 | --- | --- | --- |
-| Remaining from | Consumed mAh | Kapasitet minus godkjent forbruk |
-| Chemistry / Cells / Capacity | LiPo / 3 / 2200 mAh | Må samsvare med det faktiske batteriet |
-| Pack voltage | VFAS — V | Fremdriftsbatteriets spenning fra f.eks. FAS40 ADV |
-| Current | Current — A | Samme sensor, mellom batteri og ESC |
-| Consumed mAh | Consumption — mAh | ETHOS-beregnet Consumption-sensor med Current som kilde |
-| Motor active switch | Motor | Motor-/armeringskommando; kontroller riktig AV/PÅ |
+| Chemistry / Cells / Capacity | LiPo / 3 / 2200 mAh | Les av merkingen på batteriet. |
+| Pack voltage | VFAS i V | Bruk motorbatteriets spenning. RX-spenningen kan være regulert. |
+| Current | Current i A | Mål på samme batteri. |
+| Consumed mAh | Consumption i mAh | Velg ESC-teller eller en Consumption-sensor opprettet fra Current i ETHOS. |
+| Motor active switch | Motor | Sjekk AV og PÅ før bruk. |
 
-Bildene viser **11,97 V**, **0,0 A**, **186 mAh brukt**, og dermed **2014 mAh / omtrent 92 %** etter godkjenning.
-RX-spenningen er BEC-/mottakerforsyning og skal ikke brukes som motorbatterispenning.
-Kontroller at strøm og spenning i motoroppsettet passer sensorens grenser; FAS40 ADV er bare et eksempel.
-En telemetri-ESC som **Neuron II** kan i stedet levere batterispenning, strøm og **ESC Consumption** direkte.
-En vanlig ESC uten slik telemetri gir ikke automatisk disse kildene.
-
-For beregnet mAh: oppdag Current i **Model → Telemetry**, opprett **Consumption** med denne strømkilden og **mAh**, og velg den i SoarDeck.
-Start-/nullstillingsregelen må samsvare med batteriet som faktisk er montert. En persistent teller kan ikke hente inn forbruk mens strømtelemetri manglet.
-Et nytt batteri trenger først en stabil kontroll med lav strøm. Når appen ber om det, velg **Accept battery...**, kontroller batteri og teller, og trykk Confirm.
-Dialogen gir inntil 60 sekunders lesetid og sjekker ferske data ved Confirm. Reelle endringer eller bortfall kan fortsatt kreve ny kontroll.
+Med motoren av venter du på kontrollen på ti sekunder. En delvis ladet pakke kan vise 60 % fra start selv med null på telleren. Ved gul start velger du **Accept battery... → Confirm** for å stoppe startpipet etter at du har kontrollert faktisk ladetilstand. Rød start kan ikke godkjennes. [Slik reagerer Smart Fuel når telleren kommer tilbake](Konfigurasjon-norsk.md#koble-til-batteriet-igjen).
 
 ### Les batterisjekken
 
-**Accept battery...** forklarer hva du bør sjekke når SoarDeck stopper godkjenningen. I dette
+Med **Consumed mAh** forklarer **Accept battery...** hva du bør sjekke når SoarDeck stopper godkjenningen. I dette
 eksemplet er målt pakkespenning for lav for celletallet som er satt. Sammenlign oppsettet i
 dialogen med det faktiske batteriet før du prøver igjen. [Batterioppsett](Konfigurasjon-norsk.md#konfigurer-motorbatteriet).
 
@@ -79,34 +67,24 @@ tilbake til instrumentene. [Sett opp flyloggen](Konfigurasjon-norsk.md#flylogg).
 
 ![Flyloggen i SoarDeck viser høyde- og variografer etter en motorgliderflyging](images/flight-log.png)
 
-Batteri-, motor- og loggeksemplene over viser flyloggbygget 2026.11-v2 (uendret i 2026.11-v3) i X20RS-simulatoren med eksempeltelemetri.
+Bildene av batterisjekk, motorstatus og logg viser en tidligere SoarDeck-versjon med eksempeltelemetri i X20RS-simulatoren. Dagens flylogg viser også **LONGEST GLIDE**.
 
 ## 3. Bare instrumenter og valgfrie fartssensorer
 
-Velg **Model image = Hidden**. Instrumentene overtar bildeområdet, uten et tomt felt.
-Instrumenteksemplene beholder seilfly-/Heron-oppsettet over og har i tillegg disse fartskildene konfigurert:
+Velg **Model image → Hidden** for å bruke bildefeltet til instrumentene. Vil du vise fart, åpner du **History / extra fields**.
 
-| Felt | Eksempelkilde | Ekstra sensor |
-| --- | --- | --- |
-| Show pitot airspeed / Airspeed source | On / Air speed — m/s | Kompatibel pitotsensor, f.eks. ASS-70 på S.Port; 18,5 m/s = 66,6 km/h |
-| Show GPS ground speed / Ground-speed source | On / GPS speed — m/s | GPS ADV på kompatibel S.Port-/FBUS-port; 17,2 m/s = 61,9 km/h |
+| Valg | Kilde |
+| --- | --- |
+| Show pitot airspeed | **Pitot airspeed** fra en pitotmåler |
+| Show GPS ground speed | **GPS ground speed** fra en GPS-sensor |
 
-Stilen bestemmer hvilke ekstra målinger som får plass. Her viser Classic uten modellbilde og Daylight-Heron uten modellbilde pitotfart; ingen av disse 16 bildene viser et GPS-fartsfelt. Deck og Thermal prioriterer seilflymålinger og historikk i disse oppsettene.
-Fartssensorene er valgfrie også med modellbilde. Du kan like gjerne velge Hidden og bare bruke barovario.
-GPS måler bakkefart, ikke luftfart. Appen beregner ikke stallvarsel, TE- eller netto-kompensering.
-Velg **Lowest cell voltage** bare med en ekte cellemåling, for eksempel en egnet minste-celle-kilde fra **FLVS ADV**.
-Totalspenning delt på antall celler forteller ikke hvilken celle som er svakest.
+Stilen avgjør hvilke målinger det er plass til. GPS måler bakkefart. Pitot måler fart gjennom lufta. SoarDeck beregner ikke stallvarsel, totalenergikompensasjon eller netto løft. Velg **Lowest cell voltage** bare ved målt verdi for svakeste celle.
 
 ## 4. Referanse, respons og variolyd
 
-Eksemplene bruker **Relative to zero**, **Vario scale ±5 m/s**, **Average period 20 s** og **History window 60 s**.
-Nullstill høyde på bakken før flyging. Eksempelsekvensen ender på +21,6 m og +1,8 m/s; appen bygger selv gjennomsnitt og historikk fra sekvensen.
-Heron-historikken markerer en kort motorfase først; motoren er AV i sluttbildet.
-Thermal-eksemplene har **History plot = Vario**; de øvrige bruker Altitude der stilen viser historikk.
-Begynn gjerne med **Display damping = Normal (1.5 s)**. Dette endrer visningen, ikke ETHOS-lyden. Display damping og Average period ligger under **Advanced settings**.
+Nullstill høyden på bakken før du bruker **Relative to zero**. I eksemplet er modellen 22 m over startstedet og stiger med 1,8 m/s. **Deck** viser maksimal høyde og snitt under øyeblikksverdiene. **Thermal** gir snittet større plass.
 
-Opprett **Model → Special functions → Play vario**, velg samme native **VSpeed** og en fysisk aktiveringsbryter.
-Juster Range/Center og lyd under **System → General → Vario**. ETHOS-teksten i SoarDeck bekrefter ikke at lyden er aktivert.
+Begynn med **Vario scale ±5 m/s** eller prøv **±1,5 m/s** for små modeller. Under **Advanced settings** justerer du **Display damping** og **Average period**. For lyd oppretter du **Model → Special functions → Play vario** i ETHOS og velger samme VSpeed-kilde og en aktiveringsbryter. [Lydinnstillinger](Konfigurasjon-norsk.md#sett-opp-variopip-i-ethos).
 
 ## 5. Alle 16 oppsett
 

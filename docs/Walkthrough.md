@@ -2,60 +2,47 @@
 
 [Home](../README.md) · [Full setup guide](Configuration.md) · [Norsk](Bildeguide-norsk.md)
 
-The 16 layout examples show SoarDeck 2026.10-v1 in the **ETHOS 26.1.2 / X20RS, 800 × 480** simulator.
-Values are illustrative, not recorded flights or readings from connected hardware. Select your own discovered sources by measurement and unit;
-names below are examples and can differ on your radio. The model picture does not choose sensors or configure the aircraft.
+The 16 layouts show SoarDeck **2026.12-v1** in the ETHOS **26.2.1** X20RS-EU simulator. The sensor values and history are illustrative. Use your model's own sources and units. If you have rediscovered the sensors in ETHOS, start with [Remap sensors](Configuration.md#sensor-setup).
 
-## 1. Basic sailplane: photo examples
+## 1. Sailplane with a picture
 
 Choose **Model type = Sailplane**, **Model image = Selected model**, **Units = Metric**.
-Use the selected ETHOS model's picture. The example uses the simulator's glider artwork.
+Use the selected ETHOS model's picture. The example uses a sailplane picture.
 The motor-battery area disappears and the sailplane instruments use the available space.
 
 | SoarDeck field | Example source | Hardware / origin |
 | --- | --- | --- |
 | Altitude source | Altitude — m | Integrated barovario, e.g. ARCHER Plus GR8 |
 | VSpeed source | VSpeed — m/s | Same integrated barovario |
-| RX voltage | RxBatt — V | Receiver supply telemetry; shown as 5.2 V here |
-| Link / Rx VFR | Rx VFR — % | Receiver link telemetry; 99% here |
-| TX voltage | TX battery — V | Radio source; 8.1 V here |
-| Flight timer from / ETHOS timer | ETHOS timer / Flight timer — s | A configured radio timer; 07:17 here |
+| RX voltage | RxBatt — V | Receiver supply telemetry |
+| Link / Rx VFR | Rx VFR — % | Receiver link telemetry |
+| TX voltage | TX battery — V | Radio source |
+| Flight timer from / ETHOS timer | ETHOS timer / Flight timer — s | A configured radio timer |
 | Flight active switch | Flight | A deliberately selected switch for the app's flight state |
 
 No motor-pack, pitot or GPS sensor is needed for this profile. **Show pitot airspeed** and **Show GPS ground speed** are off.
-A compatible receiver without barovario can use an external **VARI ADV** instead: discover and select its matching Altitude/VSpeed pair.
-An older VARI-H is an S.Port alternative; match the sensor and receiver port protocol.
+A compatible receiver without barovario can use an external **VARI ADV** and its matching Altitude/VSpeed pair.
+An older VARI-H is an S.Port alternative. Match the sensor and receiver port protocol.
 
-## 2. Multiplex Heron: motor-glider photo examples
+## 2. Multiplex Heron with a motor battery
 
-Choose **Model type = Motor glider**, **Model image = Selected model**, with the Heron image assigned to that ETHOS model.
-The compact battery panel leaves room for altitude and vario. This is an example installation, not a claim about the Heron's fitted receiver or ESC.
+Choose **Model type → Motor glider** and **Model image → Selected model**. Assign the picture in ETHOS. The gallery shows **92%** from **Percent sensor**. To reproduce that display, enter the pack details, choose **Motor battery → Remaining from → Percent sensor** and select the measured percentage under **Percent source**.
 
-Keep the baro/RX/link/timer sources above and add:
+For a LiPo or LiHV pack with a current meter, try **Smart Fuel**, the default on new setups. Fill in these fields for the actual battery.
 
-| SoarDeck field | Example source / setting | Hardware / meaning |
+| SoarDeck field | Example | What to check |
 | --- | --- | --- |
-| Remaining from | Consumed mAh | Capacity minus the accepted counter |
-| Chemistry / Cells / Capacity | LiPo / 3 / 2200 mAh | Match the actual pack |
-| Pack voltage | VFAS — V | Pack voltage from a suitably rated current sensor, e.g. FAS40 ADV |
-| Current | Current — A | Same sensor, installed between pack and ESC |
-| Consumed mAh | Consumption — mAh | ETHOS calculated Consumption sensor whose source is Current |
-| Motor active switch | Motor | Motor command/arming state; verify OFF and ON |
+| Chemistry / Cells / Capacity | LiPo / 3 / 2200 mAh | Read the pack label. |
+| Pack voltage | VFAS in V | Use the motor battery voltage. RX voltage may be regulated. |
+| Current | Current in A | Measure the same pack. |
+| Consumed mAh | Consumption in mAh | Use an ESC counter or a Consumption sensor created from Current in ETHOS. |
+| Motor active switch | Motor | Check OFF and ON before use. |
 
-The battery examples show **11.97 V**, **0.0 A**, **186 mAh consumed**, giving **2014 mAh / about 92%** after acceptance.
-Receiver voltage is BEC/supply voltage and must not be selected as motor-pack voltage.
-FAS40 ADV is only an example: check the actual drive's current and voltage against the sensor rating.
-A telemetry ESC such as **Neuron II** can supply pack voltage, current and **ESC Consumption** directly, replacing the FAS/calculated-counter combination.
-Do not assume a conventional ESC supplies these readings.
-
-For a calculated counter, discover Current in **Model → Telemetry**, add a **Consumption** sensor using that current source and **mAh**,
-then select it in SoarDeck. Its start/reset policy must match the battery actually fitted. A persistent counter cannot reconstruct consumption during missing telemetry.
-After a new pack, allow the initial low-current check. Use **Accept battery...** when requested, check the actual pack and counter, then Confirm.
-The confirmation allows up to 60 seconds of reading time and rechecks fresh inputs. Actual changes or loss can still require another check.
+With the motor off, wait for the 10-second check. A partly charged pack can start at 60% even when the counter reads zero. A yellow start needs **Accept battery... → Confirm** to silence its warning. Check the actual charge first. A red start cannot be approved. [How Smart Fuel handles a returning counter](Configuration.md#reconnect-a-pack).
 
 ### Read a battery check
 
-**Accept battery...** explains what to check when SoarDeck blocks approval. In this example,
+With **Consumed mAh**, **Accept battery...** explains what to check when SoarDeck blocks approval. In this example,
 the measured pack voltage is too low for the configured cell count. Compare the displayed setup
 with the actual pack before trying again. [Battery setup](Configuration.md#set-the-motor-battery).
 
@@ -79,33 +66,24 @@ times separately. The altitude and vario graphs include the glide after the moto
 
 ![SoarDeck flight log showing altitude and vario graphs after a motor-glider flight](images/flight-log.png)
 
-The battery, motor and log examples above show the flight-log build 2026.11-v2 (unchanged in 2026.11-v3) on the X20RS simulator with illustrative telemetry.
+The battery dialog, motor status and log images show earlier SoarDeck displays with example telemetry in the X20RS simulator. The current flight log also shows **LONGEST GLIDE**.
 
-## 3. Instrument-only examples: add optional speed measurements
+## 3. Instruments and optional speed readings
 
-Choose **Model image = Hidden**. Instruments expand into the former picture area; there is no empty image placeholder.
-The instrument-only examples retain the corresponding sailplane/Heron profile and configure both optional speed sources:
+Select **Model image → Hidden** to use the picture area for instruments. To add speed, open **History / extra fields**.
 
-| Field | Example source | Additional sensor |
-| --- | --- | --- |
-| Show pitot airspeed / Airspeed source | On / Air speed — m/s | A compatible pitot sensor, e.g. ASS-70 with S.Port; example 18.5 m/s = 66.6 km/h |
-| Show GPS ground speed / Ground-speed source | On / GPS speed — m/s | GPS ADV, matched S.Port/FBUS port; example 17.2 m/s = 61.9 km/h |
+| Setting | Source |
+| --- | --- |
+| Show pitot airspeed | **Pitot airspeed** from a pitot sensor |
+| Show GPS ground speed | **GPS ground speed** from a GPS sensor |
 
-The selected style determines which optional readings fit. Classic's instrument-only views and Daylight's instrument-only Heron view show pitot airspeed here; these 16 captures do not show a GPS speed field. Deck and Thermal prioritize soaring readings and history in these configurations.
-These sensors are optional and do not depend on hiding the picture; you can use either with a photo, or hide the photo and keep a minimal baro-only setup.
-GPS speed measures movement over the ground. It is not airspeed. Neither these examples nor the app calculate a stall warning, TE or netto compensation.
-Leave **Lowest cell voltage** blank unless a true cell measurement exists, for example from an FLVS ADV cell sensor with a suitable lowest-cell source.
-Pack voltage divided by cell count is not the weakest cell.
+The selected style determines which readings fit. GPS measures movement over the ground. A pitot sensor measures airspeed. SoarDeck does not calculate stall warnings, total-energy compensation or netto lift. Select **Lowest cell voltage** only if you have a measured value for the weakest cell.
 
 ## 4. Response, reference and sound
 
-All examples use **Relative to zero**, **Vario scale ±5 m/s**, **Average period 20 s** and **History window 60 s**.
-Zero altitude on the ground before the flight. The example sequence ends at +21.6 m and +1.8 m/s, with real app-generated averages/history from the illustrative sequence.
-The Heron history marks a short initial motor phase; its final motor state is OFF. **Thermal** examples plot vario; the others use altitude history where that style displays it.
-Try **Display damping = Normal (1.5 s)** first; it changes the visual response, not native audio. Display damping and Average period are under **Advanced settings**.
+Zero altitude on the ground before using **Relative to zero**. In the illustrated sequence, the glider is 22 m above launch and climbing at 1.8 m/s. **Deck** shows maximum altitude and average climb below the current values. **Thermal** gives the average more room.
 
-For audio, create **Model → Special functions → Play vario**, select the same native **VSpeed** source and a physical activation switch.
-Set its range/centre and the radio's **System → General → Vario** sound preferences. SoarDeck's ETHOS label is not proof the sound is enabled.
+Start with **Vario scale ±5 m/s** or try **±1.5 m/s** for small gliders. Under **Advanced settings**, adjust **Display damping** and **Average period**. For sound, create **Model → Special functions → Play vario** in ETHOS and select the same VSpeed source and an activation switch. [Audio settings](Configuration.md#configure-native-vario-sound).
 
 ## 5. The 16 layouts
 
@@ -153,9 +131,9 @@ Each row shows the same style in four configurations. Click any image for the fu
 
 ## Sensor references
 
-- [ARCHER Plus GR8](https://www.frsky-rc.com/product/archer-plus-gr8/) and [VARI ADV](https://www.frsky-rc.com/product/vari-adv/): integrated or external barovario options.
-- [FAS40 ADV](https://www.frsky-rc.com/product/fas40-adv/) and [Neuron II 60](https://www.frsky-rc.com/product/neuron-2-60/): alternative motor-energy measurement paths.
-- [ASS-70](https://www.frsky-rc.com/product/ass-70/), [GPS ADV](https://www.frsky-rc.com/product/gps-adv/) and [FLVS ADV](https://www.frsky-rc.com/product/flvs-adv/): optional airspeed, ground speed and cell measurement.
+- [ARCHER Plus GR8](https://www.frsky-rc.com/product/archer-plus-gr8/) and [VARI ADV](https://www.frsky-rc.com/product/vari-adv/) provide integrated and external barovario options.
+- [FAS40 ADV](https://www.frsky-rc.com/product/fas40-adv/) and [Neuron II 60](https://www.frsky-rc.com/product/neuron-2-60/) are examples of sources for motor-battery measurements.
+- [ASS-70](https://www.frsky-rc.com/product/ass-70/), [GPS ADV](https://www.frsky-rc.com/product/gps-adv/) and [FLVS ADV](https://www.frsky-rc.com/product/flvs-adv/) are examples of optional airspeed, ground speed and cell sensors.
 - [ETHOS telemetry and calculated sensors](https://ethos-doc.frsky-rc.com/model-setup/telemetry/).
 
 Use the exact product's manual for wiring, protocol and electrical limits. Sources with the same name can belong to different sensors.

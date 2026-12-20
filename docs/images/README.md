@@ -1,8 +1,10 @@
 # SoarDeck example images
 
-The 16 dashboard captures show SoarDeck 2026.10-v1 in the ETHOS 26.1.2 X20RS simulator at 800 × 480. Telemetry is illustrative, not recorded flight data or a connected-sensor demonstration.
+## Dashboard, sensor remapping and Smart Fuel, 2026.12-v1
 
-Photo examples use a basic barovario/RX/link setup; motor-glider examples add a 3S 2200 mAh pack with accepted consumed mAh. Instrument-only examples additionally configure optional pitot airspeed and GPS ground-speed sources; the selected style determines which readings appear. Pitot airspeed is visible in the Classic instrument views and Daylight Heron instrument view; GPS speed is not visible in these captures. Hiding the picture is independent of sensor selection.
+The 16 dashboard layouts, `sensor-remap.png` and `smart-fuel-start.png` show SoarDeck 2026.12-v1 in the ETHOS 26.2.1 X20RS-EU simulator at 800 × 480. Sensor values and history are illustrative.
+
+The Heron layouts show 92% from **Percent sensor**. The separate **Smart Fuel** example shows a yellow start at 60%. Picture selection and sensor assignments are independent.
 
 See the [English walkthrough](../Walkthrough.md), [Norwegian walkthrough](../Bildeguide-norsk.md) and [artwork notices](../../NOTICE.md).
 
