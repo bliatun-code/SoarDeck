@@ -1,6 +1,6 @@
 # SoarDeck example images
 
-The screenshots come from the **X20RS-EU simulator running ETHOS 26.2.1**. Both Daylight motor glider views and the Sensor setup menu show **SoarDeck 2026.12-v2**. The remaining 23 screenshots were captured in 2026.12-v1 and still match the current views. These are full, unretouched 800 × 480 captures from December 2026. Sensor readings, history and flight records are illustrative.
+The screenshots come from the **X20RS-EU simulator running ETHOS 26.2.1**. The Sensor setup, Alerts and low receiver voltage screens show **SoarDeck 2026.12-v3**. The other 21 screenshots were captured in 2026.12-v1 and 2026.12-v2 and still match the current views. These are full, unretouched 800 × 480 captures from December 2026. Sensor readings, history and flight records are illustrative.
 
 ## Instruments and flight log
 
@@ -14,6 +14,10 @@ The 16 dashboard layouts compare Deck, Classic, Thermal and Daylight on a sailpl
 
 ## Sensor setup
 
-The four `sensor-setup-*.png` images show a new setup from **Configure widget** to confirmation. Choosing VFR alongside the five suggestions gives six selected sources. `sensor-remap.png` shows how to review existing altitude and vertical speed links.
+The four `sensor-setup-*.png` images show a new setup from **Configure widget** to confirmation, with eight suggested sensors and **RF** left to choose. `sensor-remap.png` shows replacements for two sensors that are gone. `soardeck-setup-sensors.png` and `soardeck-setup-sensors-more.png` show every field on the page.
+
+## Alerts
+
+`soardeck-setup-alert.png` shows the default limits. `low-rx-voltage.png` shows **LOW RX VOLTAGE** with 4.4 V at the receiver and the limit at 4.5 V.
 
 See the [English walkthrough](../Walkthrough.md), [Norwegian walkthrough](../Bildeguide-norsk.md) and [artwork notices](../../NOTICE.md).

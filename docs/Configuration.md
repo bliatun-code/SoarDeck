@@ -1,19 +1,19 @@
 # Configure SoarDeck
 
-**SoarDeck 2026.12-v2** · Suite **26.12.2** · [Illustrated walkthrough](Walkthrough.md)
+**SoarDeck 2026.12-v3** · Suite **26.12.3** · [Illustrated walkthrough](Walkthrough.md)
 
 [Norsk](Konfigurasjon-norsk.md) · [Overview and installation](../README.md)
 
 ## After updating
 
-The update keeps saved methods and sources. Open Configure and check the readings, especially if sources moved during an earlier update. Back up the model and **all of `/scripts/`** before updating, including the separate settings and counter files. Smart Fuel, blank pack fields, custom start warnings and new launch options may save a format that older versions cannot read. Going back requires the model and scripts from the same backup. See [Setup copy](#setup-copy).
+The update keeps saved methods and sources. Open Configure and check the readings, especially if sources moved during an earlier update. Back up the model and **all of `/scripts/`** before updating, including the separate settings and counter files. Smart Fuel, blank pack fields, custom start warnings and new launch options may save a format that older versions cannot read. An unchanged setup can still be read by 2026.12-v2. A changed **RX voltage limit**, or **Low RX voltage alert** turned off, is saved in a newer format. 2026.12-v2 then shows a settings error and leaves the setup untouched. Going back requires the model and scripts from the same backup. See [Setup copy](#setup-copy).
 
 ## Choose the model and view
 
-Open **Configure widget → Model / appearance** and choose **Sailplane** or **Motor glider**. Motor glider adds the motor-battery panel.
+Open **Configure widget → Model** and choose **Sailplane** or **Motor glider**. Motor glider adds the motor-battery panel. The other choices are under **Appearance**.
 
 - **Display style** offers Deck for live values, maximum altitude and time-weighted climb, Classic for round instruments, Thermal for a larger average and history, and Daylight for a light background.
-- **Model image** offers Selected model for the ETHOS picture, Image file for your own file and Hidden for an instrument-only view.
+- **Image source** offers Selected model for the ETHOS picture, Image file for your own file and Hidden for an instrument-only view.
 - **Units** offers Metric (m, m/s and km/h) and Imperial (ft, ft/min and mph).
 
 On motor gliders, **Classic**, **Thermal** and **Daylight** keep the full battery outline visible on smaller screens. **Daylight** uses a darker outline and terminal against its light background. **Deck** uses a horizontal bar. [Compare Daylight with and without a picture](Walkthrough.md#daylight).
@@ -25,7 +25,7 @@ In Image manager, set **Output size** to **480 × 320** or **480 × 272**. The *
 size, which may be marked Recommended there, exceeds the pixel limit, and the image area
 then shows "Image too large: max 160k pixels". A 320 × 180 picture fits comfortably. A larger
 picture does not look sharper. To keep an 800 × 480 picture as the model picture in
-ETHOS, save a smaller copy and select it with **Model image = Image file**.
+ETHOS, save a smaller copy and select it with **Image source = Image file**.
 The aspect ratio is retained. Hidden is the correct choice for an instrument-only display.
 For **Image file**, copy the picture to `/bitmaps/models/` on the radio, then select it in the
 **Image file** field. Model pictures are separate from the widget ZIP.
@@ -43,23 +43,63 @@ at a bounded rate. Telemetry processing, battery qualification, timers, history 
 
 ## Sensor setup
 
-Discover the sensors in **ETHOS → Telemetry** first. Choose the model type and open **Configure widget → Sensor setup**. The status describes active sources when you open the form. Look for missing, offline, stale or wrong-unit readings. Reopen it for a fresh check. On ETHOS 1.6.8 use the manual fields instead.
-
-1. For a new setup, choose **Suggest sensors**. Review the names and units, then use **Apply... → Use suggestions**. Keep the altitude and VSpeed sources on the same barometer.
-2. After replacing or rediscovering sensors, choose **Remap sensors**. For each field choose **Keep**, a replacement, or **Remove link**. Remove link clears the widget assignment only. You can swap two links in one operation. Check the lists even if there are **0 suggested**.
-3. Select **Apply...**, check the counts and confirm with **Apply changes**. **Cancel** leaves saved links untouched. **Clear** discards the proposal. Remapping keeps the selected battery method. Check switches, throttle and other manual sources separately.
-4. Zero the altitude on the ground after changing the altitude source. Allow a fresh battery check when a pack source changes. If consumed mAh is missing, create a **Consumption** sensor in ETHOS from the correct current source and scan again.
-
-![Remap sensors with SFAlt selected for altitude and SFVSpd for vertical speed](images/sensor-remap.png)
-
-The [screenshots](images/README.md) come from the X20RS-EU simulator running ETHOS 26.2.1. The example above reviews existing links. The four steps below show **Suggest sensors** on a new setup. Names and match counts depend on your model.
+Choose every telemetry sensor here, once. Run sensor discovery in **ETHOS → Telemetry** and choose the model type first. Switches, throttle, methods and limits stay with the function they belong to.
 
 <table>
-<tr><td><img src="images/sensor-setup-menu.png" alt="Configure widget with Advanced settings off"><br><b>1. Open Sensor setup</b></td><td><img src="images/sensor-setup-scan.png" alt="Five suggested sources and four fields that need a choice"><br><b>2. Choose Suggest sensors</b></td></tr>
-<tr><td><img src="images/sensor-setup-choices.png" alt="Link / Rx VFR offers RSSI or VFR"><br><b>3. Choose VFR for a percentage</b></td><td><img src="images/sensor-setup-confirm.png" alt="Use suggestions will save six selected sources"><br><b>4. Check the count before saving</b></td></tr>
+<tr><td><img src="images/soardeck-setup-sensors.png" alt="Altitude, vertical speed, airspeed, ground speed, receiver and pack voltage in Sensor setup"><br><b>Flight readings and receiver</b></td><td><img src="images/soardeck-setup-sensors-more.png" alt="Current, consumption, cell voltage and transmitter voltage in Sensor setup"><br><b>Motor battery and transmitter</b></td></tr>
 </table>
 
-Selecting **VFR** adds one source to the five suggestions. **Use suggestions** saves those six links. The altitude source is still empty in this example. Select the barometer that supplies **VSpeed** before flying.
+| Field, in menu order | Required measurement and use |
+| --- | --- |
+| Altitude | Live altitude in **m** or **ft**. |
+| VSpeed | Live vertical speed, normally in **m/s**, from the same barometer. Grey with **Derive vario from alt**. |
+| Pitot airspeed | Airspeed from a pitot sensor. Shown with **Show pitot airspeed**. |
+| GPS ground speed | Speed from a GPS sensor. Shown with **Show GPS ground speed**. |
+| RX voltage | Receiver supply in **V**. Also watched by **Low RX voltage alert**. |
+| RF (RSSI / VFR) | Receiver link as RSSI in **dB** or VFR in **%**. |
+| Pack voltage | Motor glider. Total motor-battery voltage in **V**. |
+| Current | Motor glider. Current from the same pack in **A**. |
+| Consumed mAh | For **Smart Fuel** and **Consumed mAh**. Consumption from the same pack. |
+| Battery % | For **Percent sensor**. Remaining charge from 0 to 100%. |
+| Lowest cell voltage | Motor glider. A measured value for the weakest cell. |
+| TX voltage | Transmitter battery. The radio's own battery source is chosen from the start. |
+| All source types (Advanced settings) | Opens the ordinary source list for every field, for example for a Lua source or an analog input. Applies when Configure reopens. |
+
+A sensor you pick by hand is saved at once. Choose **---** to remove a link. Grey fields belong to another method or model type and keep their sensor. Zero the altitude on the ground after changing the altitude sensor. A new battery sensor starts a fresh battery check. If consumed mAh is missing, create a **Consumption** sensor in ETHOS from the correct current sensor and scan again.
+
+On ETHOS 1.6.8 the page has ordinary source fields. Pick each sensor yourself. **Suggest** and **Remap** need ETHOS 26.2.
+
+### Check the sensors in use
+
+The line under **Find sensors** checks the links in use when the form opens. **Check 2 | RX voltage - missing** means that two fields need attention and names the first. **No missing sensors.** means that nothing was found.
+
+| Status | What to do |
+| --- | --- |
+| missing | No sensor is chosen for a field in use. Choose one. |
+| unavailable | ETHOS no longer lists the sensor and the field shows **---**. Choose again or use **Remap**. |
+| offline / stale | The sensor sends nothing, or its last reading is older than three seconds. Turn the model on and reopen the form. |
+| wrong unit / telemetry required | The source does not fit the field or the battery method. Choose another sensor. |
+
+### Suggest sensors on a new model
+
+**Suggest** fills empty fields. It never replaces a sensor that ETHOS still lists, even if it is offline. In this example SoarDeck suggests eight sensors. Both RSSI and VFR fit **RF**, so you choose that one yourself. Names and match counts depend on your model, and unused fields can stay empty.
+
+<table>
+<tr><td><img src="images/sensor-setup-menu.png" alt="Sensor setup below Model"><br><b>1. Open Sensor setup</b></td><td><img src="images/sensor-setup-scan.png" alt="Eight sensors suggested, with RF left to choose"><br><b>2. Press Suggest and check each name</b></td></tr>
+<tr><td><img src="images/sensor-setup-choices.png" alt="RSSI 2.4G and VFR 2.4G to choose from for RF"><br><b>3. Choose RF. It is saved at once</b></td><td><img src="images/sensor-setup-confirm.png" alt="Dialog asking whether to save eight suggested sensors"><br><b>4. Apply... → Use suggestions</b></td></tr>
+</table>
+
+Suggestions show in the fields right away, but they are **not saved until you confirm**. Check that **Altitude** and **VSpeed** come from the same barometer. If a match is wrong, choose another sensor in that field first. **Clear** drops the suggestions. Look for **Suggestions saved.**
+
+### Remap after a new sensor discovery
+
+**Remap** also reviews existing links. Turn the model on first. It replaces sensors that are gone and can swap two sensors in one step.
+
+![Remap with two replacements waiting for Apply](images/sensor-remap.png)
+
+Here two old sensors are gone and **Remap** has found their replacements. Check the names, choose **Apply...** and read the counts. **Apply changes** saves them and **Cancel** leaves the saved links untouched. Look for **Sensor links updated.** The battery method stays the same.
+
+Verify switches and throttle separately after a new discovery. The [screenshots](images/README.md) come from the X20RS-EU simulator running ETHOS 26.2.1.
 
 ## Select altitude and VSpeed
 
@@ -67,10 +107,10 @@ Discover the receiver/sensors in ETHOS telemetry first. Select sources by their 
 not just by a familiar name. An integrated receiver barovario or a compatible external variometer
 can provide altitude and VSpeed. Select a matching pair when more than one barometer is fitted.
 
-1. Set **Altitude source** to a live altitude measurement in metres or feet.
-2. Set **VSpeed source** to the live vertical-speed measurement, normally in m/s.
-3. Choose **Altitude reference → Relative to zero**, then use **Zero altitude → Zero...**
-   while on the ground. Repeat at the start of each flying session.
+1. In [Sensor setup](#sensor-setup), set **Altitude** to a live altitude measurement in metres or feet.
+2. Set **VSpeed** to the live vertical-speed measurement, normally in m/s.
+3. Under **Altitude / vario**, choose **Altitude reference → Relative to zero**, then use
+   **Zero altitude → Zero...** while on the ground. Repeat at the start of each flying session.
 4. Leave **Derive vario from alt** off when a real VSpeed source exists.
 
 Relative mode shows `ALT REL`, measured from that zero. It is not AGL above the terrain.
@@ -83,7 +123,7 @@ history from the new zero. Flight/motor times and battery consumption are kept. 
 zeroing only stores a reference for later use in relative mode. The current altitude, statistics and
 history are kept.
 
-Changing **Altitude source** clears the stored relative zero and restarts altitude statistics,
+Changing the **Altitude** sensor clears the stored relative zero and restarts altitude statistics,
 averaging and history. Zero the new source on the ground before using relative altitude.
 Changing **Altitude reference** also restarts those statistics, averaging and history, while keeping
 the stored relative zero. Both changes keep flight/motor times and battery consumption.
@@ -128,23 +168,23 @@ See [ETHOS Play vario](https://ethos-doc.frsky-rc.com/model-setup/special-functi
 
 ## Add relevant extra readings
 
-Select **RX voltage**, **TX voltage** and **Link / Rx VFR** under RX / link. Use the receiver's appropriate
+Select **RX voltage**, **TX voltage** and **RF (RSSI / VFR)** in [Sensor setup](#sensor-setup). Use the receiver's appropriate
 link measurement. The displayed unit distinguishes percent from dB. RX voltage is the receiver/BEC
-feed and is not the motor battery's charge measurement.
+feed and is not the motor battery's charge measurement. [Low RX voltage alert](#alerts) watches it.
 
-Enable **Show pitot airspeed** only with a real pitot airspeed source. **Show GPS ground speed** uses
-a separate GPS speed source. GPS ground speed is not IAS and cannot supply a stall indication.
+Choose **Pitot airspeed** or **GPS ground speed** in Sensor setup, then turn on **Show pitot airspeed** or
+**Show GPS ground speed** under **History / extra fields**. Use a real pitot sensor for airspeed. GPS ground speed is not IAS and cannot supply a stall indication.
 No pitot/GPS sensor is needed for basic altitude/vario operation.
 
 ## Set the motor battery
 
-Choose **Model type → Motor glider**. Under **Motor battery**, enter **Chemistry**, **Cells** and **Capacity** for the fitted pack. They start blank on new setups. Until all three are set, **SETUP BATTERY** replaces the remaining charge. Use direct pack voltage. RX voltage may come from a regulated supply.
+Choose **Model type → Motor glider**. Under **Motor battery**, enter **Chemistry**, **Cells** and **Capacity** for the fitted pack. They start blank on new setups. Until all three are set, **SETUP BATTERY** replaces the remaining charge. Choose the pack sensors in [Sensor setup](#sensor-setup). Use direct pack voltage. RX voltage may come from a regulated supply.
 
 | Remaining from | What to select | How to read it |
 | --- | --- | --- |
 | Smart Fuel (default on new setups) | LiPo or LiHV, Pack voltage, Current and Consumed mAh from one pack | Starts from the lower estimate, then follows the counter |
 | Consumed mAh | Pack voltage, Current and Consumed mAh | Capacity minus the checked counter |
-| Percent sensor | Percent source from 0 to 100% | Sensor reading only |
+| Percent sensor | Battery % from 0 to 100% | Sensor reading only |
 | Voltage estimate | Pack voltage | Approximate charge from voltage |
 
 Choose **Lowest cell voltage** only for a measured cell value. Pack voltage divided by cell count gives the average.
@@ -169,7 +209,7 @@ SoarDeck compares resting voltage with capacity minus consumed mAh. The starting
 
 The 6S, 3300 mAh pack shown here starts at 60% with 1980 mAh left. Confirmation keeps this value. Another 100 mAh of use leaves 1880 mAh, about 57%. Voltage recovery during a glide does not add charge.
 
-Under **Advanced settings → Motor battery**, adjust **Smart warning** (default 70%) and **Smart critical** (50%). Critical stays below warning. A yellow start can no longer be accepted if the pack has dropped below critical. Crossing 70% in normal use does not trigger a start warning. **Audio / alerts → Low motor battery** controls a separate alarm at **Battery reserve** (default 30%). The reserve can override green.
+Under **Advanced settings → Motor battery**, adjust **Smart warning** (default 70%) and **Smart critical** (50%). Critical stays below warning. A yellow start can no longer be accepted if the pack has dropped below critical. Crossing 70% in normal use does not trigger a start warning. **Alerts → Low battery alert** controls a separate alarm at **Battery reserve** (default 30%). The reserve can override green.
 
 ### Reconnect a pack
 
@@ -237,10 +277,36 @@ count is saved per model. Flight details are available until a restart or model 
 loads only for models that use it and is released again when you switch to a model without it.
 [Illustrated example](Walkthrough.md#review-a-flight).
 
-## Alerts and preview
+## Alerts
 
-Enable **Height alert** and set **Height limit** in metres for the selected altitude reference.
-**Alert repeat** (Advanced settings) controls repeats for app height/battery warnings. It does not configure native vario beeps.
+**Low battery alert** and **Low RX voltage alert** are on in a new setup. An upgrade keeps an alert you turned off.
+
+![Alerts with battery reserve, RX voltage limit and height limit](images/soardeck-setup-alert.png)
+
+| Field | What it does |
+| --- | --- |
+| Low battery alert | Motor gliders. Sound at or below **Battery reserve**, also with Smart Fuel and Voltage estimate. A voltage estimate must stay low for five seconds first. Smart Fuel start beeps are independent. |
+| Battery reserve | 1–90%, default 30%. |
+| Low RX voltage alert | Two short beeps and **LOW RX VOLTAGE** after two seconds at or below the limit. It watches **RX voltage**. Turning it off removes both sound and text. |
+| RX voltage limit | 3.0–10.0 V, default 4.5 V for a 5 V supply. Set it for your receiver supply. |
+| Height alert | Off by default. Set the limit first, then turn it on. |
+| Height limit | In metres for the selected altitude reference. |
+| Repeat interval (Advanced settings) | Time between repeats, default 15 seconds. It does not change native vario beeps. |
+
+### Choose the RX voltage limit
+
+| Receiver supply | Starting point |
+| --- | --- |
+| 5 V BEC or 4-cell NiMH | 4.5 V |
+| 5-cell NiMH | 5.6 V |
+| 2S LiFe, Li-ion or LiPo connected directly | Follow the battery maker's lower limit. It is well above 4.5 V. |
+| 1S supply | About 3.5 V |
+
+A live reading of 0 V counts as low. A lost sensor shows dashes and does not sound this alert.
+
+![Receiver voltage at 4.4 V with LOW RX VOLTAGE](images/low-rx-voltage.png)
+
+## Preview
 
 **Synthetic preview** shows illustrative readings with app alerts, real flight counting and battery
 acceptance disabled. Turn it off for live telemetry, and use the native vario switch separately.

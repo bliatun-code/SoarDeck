@@ -2,9 +2,9 @@
 
 Full-screen altitude, vario and flight instruments for sailplanes and motor gliders on FrSky ETHOS.
 
-**SoarDeck 2026.12-v2** · Suite **26.12.2**
+**SoarDeck 2026.12-v3** · Suite **26.12.3**
 
-[Download the release ZIP](https://github.com/bliatun-code/SoarDeck/releases/download/soardeck-2026.12-v2/SoarDeck-2026.12-v2.zip) · [Release notes](https://github.com/bliatun-code/SoarDeck/releases/tag/soardeck-2026.12-v2) · [English setup](docs/Configuration.md) · [Norsk oppsett](docs/Konfigurasjon-norsk.md)
+[Download the release ZIP](https://github.com/bliatun-code/SoarDeck/releases/download/soardeck-2026.12-v3/SoarDeck-2026.12-v3.zip) · [Release notes](https://github.com/bliatun-code/SoarDeck/releases/tag/soardeck-2026.12-v3) · [English setup](docs/Configuration.md) · [Norsk oppsett](docs/Konfigurasjon-norsk.md)
 
 ![Multiplex Heron in Deck view at 22 m, climbing at 1.8 m/s with 92% remaining](docs/images/02-deck-heron-photo.png)
 
@@ -14,7 +14,12 @@ The [screenshots](docs/images/README.md) come from the X20RS-EU simulator runnin
 
 - **Slope soaring.** Use [Height only](docs/Configuration.md#flight-and-motor-time) to start above or below launch. Choose a threshold from 1 to 200 m. For small models, try the ±1.5 m/s vario scale.
 - **Motor gliders.** [Smart Fuel](docs/Configuration.md#smart-fuel) estimates remaining charge on a partly charged LiPo or LiHV pack and tracks consumption as you fly. New setups use Smart Fuel. Existing setups keep their chosen method.
-- **Changed sensors.** After ETHOS discovers the sensors, use [Remap sensors](docs/Configuration.md#sensor-setup) to replace or remove links without deleting the widget.
+- **Sensors.** Choose every telemetry sensor in one place, [Sensor setup](docs/Configuration.md#sensor-setup). **Suggest** fills empty fields. After a new sensor discovery, **Remap** also replaces links without deleting the widget. Suggestions are saved only when you confirm.
+- **Alerts.** The alerts for low motor battery and low receiver voltage are on from the start. The default of 4.5 V suits a 5 V receiver supply. Set [RX voltage limit](docs/Configuration.md#alerts) for your own supply before flying.
+
+<table>
+<tr><td><img src="docs/images/soardeck-setup-sensors.png" alt="Sensor setup with altitude, vertical speed and receiver sensors chosen" width="400"><br><b>Sensor setup</b></td><td><img src="docs/images/soardeck-setup-alert.png" alt="Alerts with battery reserve and RX voltage limit" width="400"><br><b>Alerts</b></td></tr>
+</table>
 
 ## Choose your instruments
 
@@ -35,16 +40,16 @@ Review altitude, climb, sink and the longest continuous glide. Motor gliders als
 ## Install
 
 1. Back up your models and the entire `/scripts/` folder, including the loose settings and counter files. Older versions may reject the new settings. [Check the rollback instructions](docs/Configuration.md#after-updating).
-2. Download **SoarDeck-2026.12-v2.zip** from [Releases](https://github.com/bliatun-code/SoarDeck/releases/latest). Connect the radio's script storage in FrSky Suite.
+2. Download **SoarDeck-2026.12-v3.zip** from [Releases](https://github.com/bliatun-code/SoarDeck/releases/latest). Connect the radio's script storage in FrSky Suite.
 3. Open **Lua library → Install Lua Scripts**, select the ZIP and click **Install scripts**.
 4. Restart ETHOS. Keep an existing widget or add **SoarDeck** to a full-screen area.
-5. Open **Configure widget**, select the model type and check your sensors. For a motor glider, enter the battery chemistry, cells and capacity. To show the tuning fields, enable **Advanced settings** and reopen Configure.
+5. Open **Configure widget**, select the model type and choose your sensors in **Sensor setup**. Check **RX voltage limit** under **Alerts** against your receiver supply. For a motor glider, enter the battery chemistry, cells and capacity. To show the tuning fields, enable **Advanced settings** and reopen Configure.
 
 For manual installation, copy all six files from the ZIP to `/scripts/SoarDeck/`. The loader `main.lua` requires `deck.lua`. See `INSTALL.txt`.
 
 ## Compatibility
 
-On ETHOS **26.2.1** you can review suggestions and remap sensors. On **1.6.8** use the manual source fields. Check the readings and units on your model.
+On ETHOS **26.2.1** you can review suggestions and remap sensors. On **1.6.8** you pick each sensor yourself on the same page. Check the readings and units on your model.
 
 ## Deck family
 

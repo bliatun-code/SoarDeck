@@ -54,11 +54,24 @@ function FormLifecycle.openDialog(options)
     FormLifecycle.relay(options.buttons)
     return form.openDialog(options)
 end
+-- A full-width text row on the same height as the native labels. A fixed height
+-- cut off the lower part of letters such as g and p. Measured once per form.
+local textY, textW, textH
+function FormLifecycle.text(panel, message)
+    local line = form.addLine("", panel)
+    if not textY then
+        local ok, slots = pcall(form.getFieldSlots, line, {0})
+        local slot = ok and type(slots) == "table" and slots[1]
+        if slot then textY, textW, textH = slot.y, slot.x + slot.w - 20, slot.h
+        else textY, textW, textH = 0, 720, 30 end
+    end
+    return form.addStaticText(line, {x = 0, y = textY, w = textW, h = textH}, message)
+end
 function FormLifecycle.configure(owner, build, valid)
     if not valid(owner) then return end
     FormLifecycle.release(owner)
     local outer = owner._deckFormBuilding
-    owner._deckFormBuilding = true
+    owner._deckFormBuilding, textY = true, nil
     local ok, problem = pcall(build, owner)
     owner._deckFormBuilding = outer
     if not ok then FormLifecycle.release(owner); error(problem, 0) end
@@ -94,6 +107,8 @@ function SourcePersistence.notice(owner)
         and "Unavailable source selections retained. Reselect to change." or nil
 end
 -- SPDX-License-Identifier: MIT
+-- One page for every telemetry source. Each source has one field here and none
+-- elsewhere. A field always edits the widget's own link.
 local SensorSetup = {}
 
 local function readInfo(source)
@@ -112,25 +127,32 @@ local function same(a,b)
     return a and b and a.member==b.member and a.options==b.options and a.name==b.name and a.unit==b.unit and a.category==b.category
 end
 
+-- Every telemetry sensor by member and by unit. ETHOS stops a press that runs too
+-- many Lua instructions, and a model can have 100 sensors. Keep each loop short.
 local function catalog()
     local ok, sources = pcall(system.getSources, CATEGORY_TELEMETRY_SENSOR)
     if not ok or type(sources)~="table" or #sources>128 then return end
-    local sensors,byMember,byUnit={},{},{}
-    for _,source in ipairs(sources) do
-        local info=sensorInfo(source)
-        if info and info.category==CATEGORY_TELEMETRY_SENSOR then
-            info.tag=info.name:lower():gsub("[^%w]","")
-            sensors[#sensors+1]=info
-            byMember[info.member]=info
-            local unit=info.unit
-            if unit~=nil then
-                local bucket=byUnit[unit]
-                if not bucket then bucket={};byUnit[unit]=bucket end
-                bucket[#bucket+1]=info
+    local byMember,byUnit,index,last={},{},0,#sources
+    local function read()
+        local list,kind=sources,CATEGORY_TELEMETRY_SENSOR
+        while index<last do
+            index=index+1
+            local source=list[index]
+            local name,unit,member=source:name(),source:unit(),source:member()
+            if name~="" and name~="---" and member and source:category()==kind then
+                local info={source=source,name=name,unit=unit,member=member,options=source:options(),category=kind,
+                    tag=name:lower():gsub("[^%w]","")}
+                byMember[member]=info
+                if unit~=nil then
+                    local bucket=byUnit[unit]
+                    if bucket then bucket[#bucket+1]=info else byUnit[unit]={info} end
+                end
             end
         end
     end
-    return sensors,byMember,byUnit
+    -- An unreadable sensor ends the run. The next one goes on after it.
+    for _=1,last do if pcall(read) then break end end
+    return byMember,byUnit
 end
 
 local function oneOf(unit,a,b,c,d)
@@ -168,7 +190,8 @@ names("current","esccurrent esca packcurrent flightbatterycurrent curr current")
 names("used","escconsumption escconsumed escmah packconsumption consumedmah consumption capa")
 names("rxcurrent","rxcurrent rxtotalcurrent")
 names("rxused","rxconsumption rxconsuption rxconsumed rxtotalconsumed rxmah consumption consumedmah")
-names("rx1","rxbatt rxbt rxvoltage rxbattery")
+names("rx1","rxbatt rxbt rxvoltage rxbattery rxbatt1 rx1voltage rxvoltage1")
+names("rx2","rxbatt2 rx2voltage rxvoltage2")
 names("escTemperature","esctemp esctemperature")
 names("altitude","alt altitude baroalt baroaltitude gpsalt gpsaltitude galt")
 names("vario","vario vspeed verticalspeed vspd climbrate")
@@ -179,16 +202,13 @@ names("genericUsed","consumedmah consumption capa")
 names("genericRxUsed","consumedmah consumption")
 names("engineTemp","enginetemperature enginetemp aestemp cht")
 names("flow","aesflow fuelflow flow")
+names("percent","batterypercent batteryremaining soc")
 
 local function match(sensor, role)
     local u,n=sensor.unit,sensor.tag
     if role=="rf" then
         return (u==UNIT_DB and n:match("^rssi[%dgmhz]*$"))
             or (u==UNIT_PERCENT and n:match("^vfr[%dgmhz]*$"))
-    elseif role=="rx1" or role=="rx2" then
-        if n:sub(1,2)~="rx" then return false end
-        local number=n:match("^rxbatt(%d)$") or n:match("^rx(%d)voltage$") or n:match("^rxvoltage(%d)$")
-        return number==role:sub(-1) or (role=="rx1" and aliases.rx1[n])
     elseif role=="rpm" or role=="temperature" then
         return true
     end
@@ -228,7 +248,6 @@ local function sameMeasurement(sensor,role)
 end
 
 local function manualOnly(row, sensor)
-    if row.manual then return true end
     local n=sensor.tag
     return (row.role=="current" and aliases.genericCurrent[n])
         or (row.role=="used" and aliases.genericUsed[n])
@@ -236,24 +255,55 @@ local function manualOnly(row, sensor)
         or (row.role=="temperature" and not aliases.engineTemp[n])
 end
 
--- All controls are native widget form controls. The draft lives only as long
--- as this form generation, and no field is written until the dialog confirms.
--- A snapshot on opening Configure. No background catalog queries or changes
--- to suggested sources. Optional roles are checked only when assigned.
-local function diagnosis(owner,rows,sourceFor)
+local function readStringUnit(source) return source:stringUnit() end
+local function readState(source) return source:state() end
+local function readAge(source) return source:age() end
+local function readUnit(source) return source:unit(),source:category() end
+local function readKind(source) return source:category(),source:options() end
+local function choice(value)
+    if value==nil or value==false or value=="" then return false end
+    local ok,category=pcall(readKind,value)
+    return not (ok and CATEGORY_NONE~=nil and category==CATEGORY_NONE) and value
+end
+
+-- The same unit rules as the instruments use. GasDeck accepts explicit flow and
+-- volume overrides; VoltDeck and GasDeck also read sources without a unit.
+local function fits(cfg,role,source,unit,smart)
+    if role=="remaining" then role=cfg.fuelMethod==4 and "percent" or "volume" end
+    if cfg.fuelMethod and (role=="volume" or role=="flow" or role=="temperature") then
+        local ok,label=pcall(readStringUnit,source)
+        label=ok and type(label)=="string" and label:lower():gsub("%s","") or ""
+        if role=="volume" then return cfg.volumeUnit~=1 or label=="l" or label=="ml" or label=="litre"
+        elseif role=="flow" then return cfg.flowUnit~=1 or label=="ml/min" or label=="ml/m" or label=="ml/minute"
+            or label=="l/m" or label=="l/min" or label=="ml/s" end
+        label=label:gsub("[^a-z]","")
+        return label=="c" or label=="f" or label=="celsius" or label=="fahrenheit"
+    end
+    if unit==UNIT_NONE and not smart and not cfg.modelType and role~="rf" then
+        if role~="percent" then return true end
+        local ok,label=pcall(readStringUnit,source)
+        return ok and type(label)=="string" and label:gsub("%s","")=="%"
+    end
+    local allowed=roleUnits[role]
+    if not allowed or #allowed==0 then return true end
+    for _,value in ipairs(allowed) do if unit==value then return true end end
+    return false
+end
+
+-- A check of the links in use when Configure opens and after each choice. It
+-- never searches the sensor list. need(key): true is required, false is unused.
+local function diagnosis(owner,rows,sourceFor,options)
     local cfg=owner.cfg or owner
-    local count,first,hint,issues=0,nil,nil,{}
+    local count,first=0,nil
     local function problem(label,reason)
-        count=count+1;issues[label]=reason
+        count=count+1
         if not first then first=label.." - "..reason end
     end
-    local function inspect(key,label,role,required)
+    local function inspect(row,need)
+        local key,label,role=row.key,row.label,row.role
         local s=sourceFor(key)
         if not s then
-            if required then
-                problem(label,"missing")
-                if role=="used" or role=="rxused" then hint=true end
-            end
+            if need then problem(label,"missing") end
             return
         end
         local info=sensorInfo(s)
@@ -264,387 +314,369 @@ local function diagnosis(owner,rows,sourceFor)
             if smart then problem(label,"telemetry required") end
             return
         end
-        local allowed=roleUnits[role]
-        if cfg.fuelMethod and (role=="volume" or role=="flow" or role=="temperature") then
-            -- GasDeck accepts explicit flow/volume overrides as well as
-            -- automatic engineering units. Match its actual input rules.
-            local ok,unit=pcall(function() return s:stringUnit() end)
-            unit=ok and type(unit)=="string" and unit:lower():gsub("%s","") or ""
-            local valid
-            if role=="volume" then valid=cfg.volumeUnit~=1 or unit=="l" or unit=="ml" or unit=="litre"
-            elseif role=="flow" then valid=cfg.flowUnit~=1 or unit=="ml/min" or unit=="ml/m" or unit=="ml/minute"
-                or unit=="l/m" or unit=="l/min" or unit=="ml/s"
-            else
-                unit=unit:gsub("[^a-z]","")
-                valid=unit=="c" or unit=="f" or unit=="celsius" or unit=="fahrenheit"
-            end
-            if not valid then problem(label,"wrong unit");return end
-        elseif allowed and #allowed>0 and not (not smart and not cfg.modelType and info.unit==UNIT_NONE and role~="rf" and role~="percent") then
-            local found=false
-            for _,unit in ipairs(allowed) do if info.unit==unit then found=true;break end end
-            if not found then problem(label,"wrong unit");return end
-        end
-        local ok,on=pcall(function() return s:state() end)
+        if role~="custom" and not fits(cfg,role,s,info.unit,smart) then problem(label,"wrong unit");return end
+        local ok,on=pcall(readState,s)
         if not ok or on==false then problem(label,"offline");return end
-        local valid,age=pcall(function() return s:age() end)
+        local valid,age=pcall(readAge,s)
         if smart and (not valid or type(age)~="number" or age~=age) or
             valid and type(age)=="number" and (age<0 or age>(cfg.freshSeconds or 3)*1000) then problem(label,"stale") end
     end
-    if cfg.fuelMethod then
-        if cfg.fuelMethod~=2 then
-            inspect(cfg.fuelMethod==1 and "fuelUsedSource" or "fuelRemainingSource","Fuel",cfg.fuelMethod==4 and "percent" or "volume",true)
-        end
-        for i=1,2 do
-            local prefix="rx"..i
-            local method=cfg[prefix.."Method"]
-            if method==4 then
-                inspect(prefix.."CurrentSource","RX"..i.." current","rxcurrent",true)
-                inspect(prefix.."UsedSource","RX"..i.." mAh","rxused",true)
-            elseif method==1 then inspect(prefix.."UsedSource","RX"..i.." mAh","used",true)
-            elseif method==2 then inspect(prefix.."PercentSource","RX"..i.." %","percent",true) end
-        end
-    elseif cfg.batteryMethod==2 and cfg.modelType~=1 then inspect("percentSource","Battery %","percent",true) end
     for _,row in ipairs(rows) do
-        local role=row.role
-        local active=not row.enabled or row.enabled()
-        if role=="used" and cfg.batteryMethod~=1 and cfg.batteryMethod~=4 and not sourceFor(row.key) then active=false end
-        if role=="rpm" and cfg.rpmMode==2 and not cfg.logEnabled then active=false end
-        if row.key=="bottomSource" and cfg.deckMode==8 then active=false end
-        if role=="airspeed" and not cfg.showAirspeed or role=="groundspeed" and not cfg.showGroundspeed then active=false end
-        if active then
-            local need=role=="pack" or role=="altitude" or role=="vario" or role=="used" and (cfg.batteryMethod==1 or cfg.batteryMethod==4)
-                or role=="flow" and cfg.fuelMethod==2 or role=="temperature" or role=="rpm" and (cfg.fuelMethod or cfg.rpmMode==1 and (cfg.deckMode==2 or cfg.deckMode==6 or cfg.deckMode==7))
-                or role=="current" and (cfg.batteryMethod==4 or not cfg.modelType or not sourceFor("motorSource"))
-                or cfg.fuelMethod and (role=="rx1" or role=="rx2")
-                or role=="airspeed" or role=="groundspeed" or cfg.deckMode==1 and row.key=="bottomSource"
-            inspect(row.key,row.label,row.key=="bottomSource" and "custom" or role,need)
+        if not row.active or options.active(row.key) then
+            local need=options.need(row.key)
+            if need~=false then inspect(row,need) end
         end
     end
-    return first and ("Check "..count.." | "..first) or "Find sensors for empty fields.",hint,issues
+    return first and ("Check "..count.." | "..first) or "No missing sensors."
 end
 units({"percent"},UNIT_PERCENT)
-function SensorSetup.add(owner, panel, rows, current, sourceFor, apply, consumptionHint, reviewHint, methods, reserved)
-    if type(system.getSources)~="function" or CATEGORY_TELEMETRY_SENSOR==nil then return end
-    local draft,picks,fields,status,hint,pending,states
-    local remap,original,feedback
+units({"cell"},UNIT_VOLT,UNIT_MILLIVOLT)
+local DEFAULT_HINT="Suggest fills empty fields. Your own choices save at once."
+local function amount(n,word) return n.." "..word..(n==1 and "" or "s") end
+
+-- Returns two functions. The first adds one source field: key, label, role and
+-- flags. The second completes the page. Role "custom" takes any source. Flags:
+--   "active" the field follows options.active(key)
+--   "own"    the pilot chooses it, it is never suggested
+--   "copy"   it may show a sensor that another field also uses
+-- options: bind(field,active), active(key), need(key), choose(role), advanced,
+-- hint (no mAh sensor found), review(found) and methods(sources,changes).
+-- ETHOS before 26.2 has no sensor list. There, and with All source types, each
+-- field is the ordinary source field and nothing else on this page is built.
+function SensorSetup.open(owner,panel,current,sourceFor,apply,options)
+    local discover=CATEGORY_TELEMETRY_SENSOR~=nil and type(system.getSources)=="function" and type(form.addSensorField)=="function"
+    local suggest=discover and not (options.advanced and owner.anySource)
+    local cfg=owner.cfg or owner
+    local rows,fields,filters=suggest and {},suggest and {},suggest and {}
+    local picks,review
+    local function filter(role)
+        local accept=filters[role]
+        if not accept then
+            accept=function(source)
+                local ready,unit,category=pcall(readUnit,source)
+                -- Not a sensor: let the empty choice of the list through.
+                return not ready or category~=CATEGORY_TELEMETRY_SENSOR or fits(cfg,role,source,unit)
+            end
+            filters[role]=accept
+        end
+        return accept
+    end
+    local function add(key,label,role,flags)
+        local active=flags~=nil and flags:find("active",1,true)~=nil
+        local function get()
+            if not current() then return nil end
+            local pick=picks and picks[key]
+            if pick then return pick.source end
+            local source=sourceFor(key)
+            -- A retained stored name is text. Native fields accept only a source.
+            return type(source)~="string" and source or nil
+        end
+        local function set(value)
+            if not current() or active and not options.active(key) then return end
+            local source=choice(value)
+            if not current() then return end
+            SourcePersistence.selected(owner,key)
+            if picks then picks[key]=nil end
+            apply({[key]=source},{})
+            if review and current() then review() end
+        end
+        local line=form.addLine(label,panel)
+        local field
+        if suggest then
+            if role~="custom" then
+                local info=sensorInfo(sourceFor(key))
+                -- Keep other source types and derived options such as Max editable.
+                if not info or info.category==CATEGORY_TELEMETRY_SENSOR and (info.options or 0)==0 then
+                    field=form.addSensorField(line,nil,get,set,filter(role))
+                end
+            end
+            rows[#rows+1]={key=key,label=label,role=role,active=active,
+                own=flags~=nil and flags:find("own",1,true)~=nil,copy=flags~=nil and flags:find("copy",1,true)~=nil}
+        end
+        field=field or form.addSourceField(line,nil,get,set)
+        if active then options.bind(field,function() return options.active(key) end) end
+        if fields then fields[#fields+1]=field end
+    end
+    local function types()
+        if discover and options.advanced then
+            form.addBooleanField(form.addLine("All source types",panel),nil,
+                function() return current() and owner.anySource==true or false end,
+                function(value) if current() then owner.anySource=value==true end end)
+            FormLifecycle.text(panel,"All source types applies when Configure reopens.")
+        end
+    end
+    FormLifecycle.attach(owner,function()
+        picks,review,rows,fields,filters,options,owner,cfg=nil,nil,nil,nil,nil,nil,nil,nil
+    end)
+    if not suggest then return add,types end
+
+    -- Suggestions. The draft lives only as long as this form, is shown in the
+    -- same fields, and is stored only after the dialog has confirmed it.
+    local states,known,remap,pending,open,status,hint,feedback
+    local function on(row) return not row.active or options.active(row.key) end
     local function sourceState(source,byMember)
         if not source then return end
         local info=sensorInfo(source)
         if not info then return "Unavailable",nil end
         if info.category~=CATEGORY_TELEMETRY_SENSOR then return info.name,info end
-        local known=byMember and byMember[info.member]
+        local sensor=byMember and byMember[info.member]
         -- Existing derived telemetry options are valid even when the catalog
         -- only lists their base sensor. Never use telemetry freshness here.
-        if not byMember or (known and known.name==info.name) then return info.name,info end
+        if not byMember or (sensor and sensor.name==info.name) then return info.name,info end
         return "Unavailable",nil
     end
     -- Keep the current links until the entire plan has been checked. During a
     -- remap, two mapped sensors may have swapped slots after ETHOS discovery.
     local function stateFor(byMember,editing,release)
         local snapshot,used={},{}
-        if byMember and reserved then
-            for _,key in ipairs(reserved) do
-                local info=sensorInfo(sourceFor(key))
-                if info and info.category==CATEGORY_TELEMETRY_SENSOR then used[info.member]=true end
-            end
-        end
         for i,row in ipairs(rows) do
             local source=sourceFor(row.key)
             local label,info=sourceState(source,byMember)
             local occupied=info or (byMember and sensorInfo(source))
             local member=occupied and occupied.category==CATEGORY_TELEMETRY_SENSOR and occupied.member
             local telemetry=info and info.category==CATEGORY_TELEMETRY_SENSOR
-            local editable=editing and (not info or telemetry) and (not row.enabled or row.enabled())
+            local editable=editing and row.role~="custom" and not row.own and (not info or telemetry) and on(row)
             snapshot[i]={source=source,label=label,replaceable=source~=nil and info==nil,info=info,editable=editable,member=member}
-            if member and not editable and (telemetry or editing or release) and not (release and release[i]) then
+            if member and not row.copy and not editable and (telemetry or editing or release) and not (release and release[i]) then
                 used[member]=true
             end
         end
         return snapshot,used
     end
-    local function setStatus(message)
-        if current() and status and type(status.value)=="function" then status:value(message) end
-        if current() and feedback and type(feedback.value)=="function" then feedback:value(message) end
+    local function put(line,message)
+        if line and type(line.value)=="function" then line:value(message) end
+    end
+    local function show(message,detail)
+        if not current() then return end
+        put(status,message)
+        put(hint,detail or DEFAULT_HINT)
+        put(feedback,message)
     end
     local function refresh()
         if not current() then return end
         for i,row in ipairs(rows) do
-            local candidates=draft and draft[i]
-            local enabled=candidates~=nil
-            local label=states[i].notice or states[i].label
-            if enabled then
-                if not label then label="Choose / leave empty"
-                elseif states[i].replaceable then label="Keep unavailable"
-                else label="Keep: "..label end
-            end
-            local choices={{label or "---",0}}
-            if enabled then
-                for index,candidate in ipairs(candidates) do
-                    choices[#choices+1]={candidate.label or candidate.name,index}
-                end
-                if remap and states[i].source then choices[#choices+1]={"Remove link",#candidates+1} end
-            end
-            local field=fields[i]
-            if field then
-                field:values(choices)
-                field:enable(enabled)
-            end
+            local enabled=on(row)
+            -- A sensor field shows a value set by a script at its next repaint.
+            -- Turning it off and on asks for one now.
+            fields[i]:enable(not enabled);fields[i]:enable(enabled)
         end
     end
     local function clear(message)
-        draft,picks,pending,remap,original=nil,nil,nil,nil,nil
+        picks,pending,remap=nil,nil,nil
         refresh()
-        setStatus(message)
-        if current() and hint and type(hint.value)=="function" then hint:value("Review choices before applying.") end
+        show(message)
+    end
+    local function suggested(count)
+        return amount(count,remap and "change" or "sensor").." suggested. Not saved until Apply."
+    end
+    -- Fields with several possible sensors, until each has got one.
+    local function leftOpen()
+        local labels={}
+        for _,i in ipairs(open) do
+            if not states[i].source or states[i].replaceable then labels[#labels+1]=rows[i].label end
+        end
+        if #labels>0 then
+            return "Choose yourself: "..table.concat(labels,", ",1,math.min(3,#labels))..(#labels>3 and " +"..(#labels-3) or "")
+        end
+    end
+    review=function()
+        pending=nil
+        local left=0
+        if picks then
+            states=stateFor(known,remap)
+            for _ in pairs(picks) do left=left+1 end
+        end
+        show(left>0 and suggested(left) or diagnosis(owner,rows,sourceFor,options),picks and leftOpen())
+    end
+    -- The first free sensor for a role, and true when it is the only one with a
+    -- fitting name. Several names, or only the unit, leave the choice to the pilot.
+    local function candidate(role,byUnit,used)
+        local fitting,allowed,first=aliases[role],roleUnits[role] or {},nil
+        for _,unit in ipairs(allowed) do
+            for _,sensor in ipairs(byUnit[unit] or {}) do
+                if (fitting and fitting[sensor.tag] or not fitting and match(sensor,role)) and not used[sensor.member] then
+                    if first then return first,false end
+                    first=sensor
+                end
+            end
+        end
+        if first then return first,true end
+        for _,unit in ipairs(allowed) do
+            for _,sensor in ipairs(byUnit[unit] or {}) do
+                if not used[sensor.member] and sameMeasurement(sensor,role) then return sensor,false end
+            end
+        end
     end
     local function scan(editing)
         if not current() then return end
-        pending=nil
-        local sensors,byMember,byUnit=catalog()
+        local byMember,byUnit=catalog()
         if not current() then return end
-        if not sensors then clear("Sensor list unavailable. Use the source fields.");return end
-        remap,original=editing,editing and byMember or nil
+        if not byMember then clear("Sensor list unavailable. Choose in the fields.");return end
         local used
+        picks,pending,remap,known,open={},nil,editing,byMember,{}
         states,used=stateFor(byMember,editing)
-        draft,picks={},{}
-        local ready,manual=0,0
-        local found,missingConsumption,tooMany={},false,false
-        local matches={}
+        local ready,found,missing,matches=0,{},false,{}
         for i,row in ipairs(rows) do
             local state,role=states[i],row.role
             if state.source and not state.replaceable then found[role]=true end
-            if state.editable or (not state.source or state.replaceable) and (not row.enabled or row.enabled()) then
+            if role~="custom" and not row.own and (state.editable or not state.source or state.replaceable) and on(row) then
                 local result=matches[role]
                 if not result then
-                    local candidates={}
-                    for _,unit in ipairs(roleUnits[role]) do
-                        local bucket=byUnit[unit]
-                        if bucket then
-                            for _,sensor in ipairs(bucket) do
-                                if not used[sensor.member] and match(sensor,role) then candidates[#candidates+1]=sensor end
-                            end
-                        end
-                    end
-                    local unitOnly=#candidates==0
-                    if unitOnly then
-                        for _,unit in ipairs(roleUnits[role]) do
-                            local bucket=byUnit[unit]
-                            if bucket then
-                                for _,sensor in ipairs(bucket) do
-                                    if not used[sensor.member] and sameMeasurement(sensor,role) then candidates[#candidates+1]=sensor end
-                                end
-                            end
-                        end
-                    end
-                    local names={}
-                    for _,sensor in ipairs(candidates) do names[sensor.name]=(names[sensor.name] or 0)+1 end
-                    for _,sensor in ipairs(candidates) do
-                        if names[sensor.name]>1 then sensor.label=string.format("%s (#%d)",sensor.name,sensor.member+1) end
-                    end
-                    result={candidates=candidates,unitOnly=unitOnly}
+                    result={candidate(role,byUnit,used)}
                     matches[role]=result
                 end
-                local candidates=result.candidates
-                if #candidates>16 then
-                    if state.editable and state.source then draft[i]={} else state.notice="Use source field" end
-                    tooMany=true
-                elseif #candidates>0 or (state.editable and state.source) then
-                    if #candidates>0 then found[role]=true end
-                    draft[i]=candidates
-                    local keep=state.replaceable and not remap
-                    if remap and state.info then
-                        -- Keep offline sensors and derived options by default.
-                        local ok,online=pcall(function() return state.source:state() end)
-                        keep=not ok or online~=true or (state.info.options or 0)~=0 or same(state.info,candidates[1])
-                    end
-                    if #candidates==1 and not keep and not result.unitOnly
-                        and not manualOnly(row,candidates[1]) and not (row.choose and row.choose()) then
-                        picks[i]=1
-                        ready=ready+1
-                    elseif #candidates>0 then manual=manual+1 end
-                elseif role=="used" or role=="rxused" then missingConsumption=true end
+                local first,certain=result[1],result[2]
+                if first then found[role]=true end
+                local keep=state.replaceable and not remap
+                if remap and state.info then
+                    -- Keep offline sensors and derived options, unless the unit cannot be used.
+                    local online,on=pcall(readState,state.source)
+                    keep=(state.info.options or 0)~=0 or same(state.info,first)
+                        or (not online or on~=true) and fits(cfg,role,state.source,state.info.unit)
+                end
+                if certain and not keep and not manualOnly(row,first) and not (options.choose and options.choose(role)) then
+                    picks[row.key]=first
+                    ready=ready+1
+                elseif first and (not state.source or state.replaceable) then open[#open+1]=i
+                elseif not first and not state.source and (role=="used" or role=="rxused") then missing=true end
             end
         end
-        if remap then
-            -- Drop suggestions that reuse kept links, including chains. Leave swaps intact.
-            local changed
-            repeat
-                changed=false
-                for i,state in ipairs(states) do
-                    if not picks[i] and state.member then used[state.member]=true end
+        -- Drop suggestions that reuse kept links, including chains. Leave swaps intact.
+        local changed
+        repeat
+            changed=false
+            for i,state in ipairs(states) do
+                if not picks[rows[i].key] and state.member and not rows[i].copy then used[state.member]=true end
+            end
+            for key,sensor in pairs(picks) do
+                if used[sensor.member] then
+                    picks[key]=nil
+                    ready=ready-1
+                    changed=true
                 end
-                for i,pick in pairs(picks) do
-                    if used[draft[i][pick].member] then
-                        picks[i]=nil
-                        ready=ready-1
-                        changed=true
-                    end
-                end
-            until not changed
-        end
+            end
+        until not changed
         refresh()
-        setStatus(tooMany and "Large list: use the regular fields where indicated."
-            or remap and string.format("Remap: %d suggested. Review each link.",ready)
-            or ready+manual==0 and "No new matches. Try Remap sensors."
-            or string.format("%d suggested, %d need a choice.",ready,manual))
-        if current() and hint and type(hint.value)=="function" then
-            hint:value(remap and "Choose a sensor, Keep or Remove link. Apply to save."
-                or missingConsumption and (found.pack or found.rx1 or found.rx2)
-                and (found.current or found.rxcurrent) and consumptionHint
-                or (reviewHint and reviewHint(found)) or "Review choices before applying.")
-        end
-    end
-    local function selected()
-        local selections={}
-        if draft then
-            for i,row in ipairs(rows) do
-                local candidate=draft[i] and draft[i][picks[i] or 0]
-                if candidate or (draft[i] and remap and states[i].source and picks[i]==#draft[i]+1) then
-                    selections[#selections+1]={row=row,index=i,sensor=candidate,previous=states[i].source}
-                end
-            end
-        end
-        return selections
+        local detail
+        if missing and (found.pack or found.rx1 or found.rx2) and (found.current or found.rxcurrent) then detail=options.hint
+        else detail=leftOpen() end
+        show(ready>0 and suggested(ready)
+            or #open>0 and "No certain match."
+            or remap and "No changes suggested." or "No new matches. Try Remap.",
+            detail or options.review and options.review(found))
     end
     local function methodPlan(changes,snapshot)
-        if not methods or remap then return {},nil end
+        if not options.methods or remap then return {},nil end
         local sources={}
         for i,row in ipairs(rows) do
             if not snapshot[i].replaceable then sources[row.key]=snapshot[i].source end
         end
         for key,source in pairs(changes) do sources[key]=source end
-        return methods(sources,changes)
+        return options.methods(sources,changes)
     end
     local function confirm()
         if not current() then return end
-        local selections=selected()
-        if not draft then setStatus("Find or choose sensors first.");return end
-        local proposed,release,seen={},{},{}
-        local added,replaced,removed=0,0,0
-        for _,selection in ipairs(selections) do
-            local sensor=selection.sensor
-            release[selection.index]=true
+        if not picks then show("Press Suggest or Remap first.");return end
+        local proposed,release,chosen,seen,count,replaced={},{},{},{},0,0
+        for i,row in ipairs(rows) do
+            local sensor=picks[row.key]
             if sensor then
-                if seen[sensor.member] then setStatus("Choose different sources for each field.");return end
-                seen[sensor.member]=true
-                proposed[selection.row.key]=sensor.source
-                if selection.previous then replaced=replaced+1 else added=added+1 end
-            else
-                proposed[selection.row.key]=false
-                removed=removed+1
+                if seen[sensor.member] then show("Two fields have the same sensor. Choose in the fields.");return end
+                seen[sensor.member],release[i],chosen[i]=true,true,sensor
+                proposed[row.key]=sensor.source
+                count=count+1
+                if states[i].source then replaced=replaced+1 end
             end
         end
-        if remap then
-            for i,state in ipairs(states) do
-                if not release[i] and state.member and seen[state.member] then
-                    setStatus("Already linked to "..rows[i].label..". Choose another source.")
-                    return
-                end
+        for i,state in ipairs(states) do
+            if not release[i] and state.member and not rows[i].copy and seen[state.member] then
+                show("Already linked to "..rows[i].label..". Choose in the fields.")
+                return
             end
         end
         local updates,methodMessage=methodPlan(proposed,states)
         local originals,methodCount={},0
         for key in pairs(updates) do originals[key]=owner[key];methodCount=methodCount+1 end
-        if #selections==0 and methodCount==0 then
-            setStatus(remap and "No changes selected. Choose a sensor or Remove link." or "Find or choose sensors first.")
-            return
-        end
-        local message=remap and string.format("Add %d, replace %d, remove %d. Only this widget's sensor links will change.",added,replaced,removed)
-            or string.format("Save %d selected sources. %s",#selections,methodMessage
-                or "Unavailable sources are replaced only if you chose a replacement.")
-        local token={}
-        pending=selections
-        pending.token=token
+        if count==0 and methodCount==0 then show("No suggestions to save.");return end
+        local message=remap and string.format("Add %d, replace %d. Only this widget's sensor links will change.",count-replaced,replaced)
+            or (count>0 and "Save "..amount(count,"suggested sensor")..". " or "")..(methodMessage or "Other fields stay as they are.")
+        local before,token=states,{}
+        pending=token
         FormLifecycle.openDialog({title=remap and "Remap sensors?" or "Use sensor suggestions?",message=message,
-            buttons={{label="Cancel",action=function() if pending and pending.token==token then pending=nil end;return true end},
+            buttons={{label="Cancel",action=function() if pending==token then pending=nil end;return true end},
                 {label=remap and "Apply changes" or "Use suggestions",action=function()
-                    if not current() or not pending or pending.token~=token then return true end
-                    local selections=pending
+                    if not current() or pending~=token then return true end
                     pending=nil
-                    local sensors,byMember=catalog()
+                    local byMember=catalog()
                     if not current() then return true end
-                    if not sensors then clear("Sensor list unavailable. No changes.");return true end
+                    if not byMember then clear("Sensor list unavailable. No changes.");return true end
                     if remap then
-                        for id,info in pairs(original) do
-                            if not same(byMember[id],info) then clear("Sensor list changed. Remap again.");return true end
+                        for id,now in pairs(byMember) do
+                            local info=known[id]
+                            if not info or now.name~=info.name or now.unit~=info.unit or now.options~=info.options then
+                                clear("Sensor list changed. Remap again.");return true
+                            end
                         end
-                        for id in pairs(byMember) do
-                            if not original[id] then clear("Sensor list changed. Remap again.");return true end
+                        for id in pairs(known) do
+                            if not byMember[id] then clear("Sensor list changed. Remap again.");return true end
                         end
                     end
                     local latest,used=stateFor(byMember,false,remap and release)
                     if not current() then return true end
-                    local changes={}
-                    for _,selection in ipairs(selections) do
-                        local state,row=latest[selection.index],selection.row
-                        if state.source==selection.previous and (not state.source or state.replaceable or states[selection.index].editable)
-                            and (not row.enabled or row.enabled()) then
-                            if selection.sensor then
-                                local sensor=byMember[selection.sensor.member]
-                                if not used[selection.sensor.member] and same(sensor,selection.sensor) then changes[row.key]=sensor.source end
-                            elseif remap and state.source then changes[row.key]=false end
+                    local changes,valid={},true
+                    for i,sensor in pairs(chosen) do
+                        local state,row,now=latest[i],rows[i],byMember[sensor.member]
+                        if state.source==before[i].source and (not state.source or state.replaceable or before[i].editable)
+                            and on(row) and not used[sensor.member] and same(now,sensor) then
+                            changes[row.key]=now.source
+                        else valid=false end
+                    end
+                    local nextUpdates,nextMessage=methodPlan(changes,latest)
+                    if nextMessage~=methodMessage then valid=false end
+                    for key,value in pairs(updates) do
+                        if owner[key]~=originals[key] or nextUpdates[key]~=value then valid=false end
+                    end
+                    for key in pairs(nextUpdates) do if updates[key]==nil then valid=false end end
+                    -- Existing sources used by a method proposal must also stay
+                    -- identified and unchanged while the confirmation is open.
+                    if methodCount>0 or remap then
+                        for i,state in ipairs(before) do
+                            if state.source~=latest[i].source or state.label~=latest[i].label or state.member~=latest[i].member
+                                or state.replaceable~=latest[i].replaceable
+                                or state.info and not same(state.info,latest[i].info) then valid=false end
                         end
                     end
-                    if current() then
-                        local count=0
-                        for _ in pairs(changes) do count=count+1 end
-                        local nextUpdates,nextMessage=methodPlan(changes,latest)
-                        local validMethods=nextMessage==methodMessage
-                        for key,value in pairs(updates) do
-                            if owner[key]~=originals[key] or nextUpdates[key]~=value then validMethods=false end
-                        end
-                        for key in pairs(nextUpdates) do if updates[key]==nil then validMethods=false end end
-                        -- Existing sources used by a method proposal must also stay
-                        -- identified and unchanged while the confirmation is open.
-                        if methodCount>0 or remap then
-                            for i,state in ipairs(states) do
-                                if state.source~=latest[i].source or state.label~=latest[i].label or state.member~=latest[i].member
-                                    or state.replaceable~=latest[i].replaceable
-                                    or state.info and not same(state.info,latest[i].info) then validMethods=false end
-                            end
-                        end
-                        if count==#selections and validMethods and current() then
-                            for key in pairs(changes) do SourcePersistence.selected(owner,key) end
-                            apply(changes,updates,remap)
-                            if current() then states=stateFor(byMember);clear(remap and "Sensor links updated." or "Sensor suggestions applied.") end
-                        else clear("No changes. Find sensors again.") end
-                    end
+                    if not current() then return true end
+                    if valid then
+                        for key in pairs(changes) do SourcePersistence.selected(owner,key) end
+                        local done=remap and "Sensor links updated." or "Suggestions saved."
+                        apply(changes,updates)
+                        if current() then clear(done) end
+                    else clear("No changes. Find sensors again.") end
                     return true
                 end}}})
     end
-    local function button(label, text, action)
-        form.addButton(form.addLine(label,panel),nil,{text=text,press=action})
+    local function pair(label,first,press,second,other)
+        local line=form.addLine(label,panel)
+        local ready,slots=pcall(form.getFieldSlots,line,{0,0})
+        ready=ready and type(slots)=="table"
+        form.addButton(line,ready and slots[1] or nil,{text=first,press=press})
+        -- Without slots a second button would cover the first one.
+        if not ready then line=form.addLine("",panel) end
+        form.addButton(line,ready and slots[2] or nil,{text=second,press=other})
     end
-    button("Find matching sensors","Suggest sensors",function() scan(false) end)
-    button("Review existing links","Remap sensors",function() scan(true) end)
-    local ok,width=pcall(form.width)
-    local rect={x=8,y=0,w=ok and math.max(30,width-16) or 720,h=30}
-    local message,needConsumption,issues=diagnosis(owner,rows,sourceFor)
-    status=form.addStaticText(form.addLine("",panel),rect,message)
-    hint=form.addStaticText(form.addLine("",panel),rect,needConsumption and consumptionHint or "Review choices before applying.")
-    fields={}
-    states=stateFor()
-    for i,row in ipairs(rows) do
-        local name=states[i].label or "---"
-        if issues[row.label] then name=name.." / "..issues[row.label] end
-        fields[i]=form.addChoiceField(form.addLine(row.label,panel),nil,
-            {{name,0}},function()
-            return current() and picks and picks[i] or 0
-        end,function(value)
-            if not current() or not draft or not draft[i] then return end
-            if value~=0 and not draft[i][value] and not (remap and states[i].source and value==#draft[i]+1) then return end
-            picks[i],pending=value,nil
-            setStatus("Review the selections, then choose Apply.")
-        end)
-        if fields[i] then fields[i]:enable(false) end
-    end
-    feedback=form.addStaticText(form.addLine("",panel),rect,"Check the links above before applying.")
-    button("Save selected sources","Apply...",confirm)
-    button("Discard suggestions","Clear",function() if current() then clear("Suggestions cleared.") end end)
+    pair("Find sensors","Suggest",function() scan(false) end,"Remap",function() scan(true) end)
+    status=FormLifecycle.text(panel,"")
+    hint=FormLifecycle.text(panel,DEFAULT_HINT)
     FormLifecycle.attach(owner,function()
-        draft,picks,fields,status,hint,rows,pending,states,owner,methods=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil
-        remap,original,reserved,feedback=nil,nil,nil,nil
+        states,known,remap,pending,open,status,hint,feedback=nil,nil,nil,nil,nil,nil,nil,nil
     end)
+    return add,function()
+        put(status,diagnosis(owner,rows,sourceFor,options))
+        feedback=FormLifecycle.text(panel,"No suggestions yet.")
+        pair("Suggestions","Apply...",confirm,"Clear",function() if current() then clear("Suggestions cleared.") end end)
+        types()
+    end
 end
 -- SPDX-License-Identifier: MIT
 -- One volatile session per pack. Never write these values to widget storage.
@@ -939,7 +971,26 @@ do
         if type(system.playTone)=="function" then pcall(system.playTone,1650,120,0) end
     end
 end
-local VERSION = "2026.12-v2"
+-- SPDX-License-Identifier: MIT
+-- True while a value stays at or below its limit. Servo load and sensor noise give
+-- short dips, so it must stay there for hold seconds. It ends above limit + gap or
+-- when the reading is lost. Pass negative numbers for an upper limit.
+local function belowLimit(owner, slot, value, limit, gap, hold, clock)
+    local states = owner.limitStates
+    local state = states and states[slot]
+    if value == nil or value > limit + gap or value > limit and not (state and state.on) then
+        if state then states[slot] = nil end
+        return false
+    end
+    if not state or clock < state.since then
+        if not states then states = {}; owner.limitStates = states end
+        state = {since = clock}
+        states[slot] = state
+    end
+    if clock - state.since >= hold then state.on = true end
+    return state.on == true
+end
+local VERSION = "2026.12-v3"
 local Soar = (function()
     local M = {}
     function M.finite(n) return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge end
@@ -1928,7 +1979,7 @@ local SoarRender = (function()
                     d.rf >= i * 20 and c.p.climb or c.p.track)
             end
         end
-        c:text(487, 15, "RX " .. number(d.rxVoltage, 1) .. " V", 133, 27, c.p.fg)
+        c:text(487, 15, "RX " .. number(d.rxVoltage, 1) .. " V", 133, 27, d.rxLow and c.p.red or c.p.fg)
         c:text(487, 61, "TX " .. number(d.txVoltage, 1) .. " V", 133, 25, c.p.muted)
         c:text(640, 18, timer(d.flightTime), 136, 44, c.p.fg, "right")
         c:text(640, 77, "FLIGHT TIME", 136, 17, c.p.muted, "right", true)
@@ -1937,9 +1988,10 @@ local SoarRender = (function()
     local function footer(c)
         if c.cfg.style==1 then return end
         c:text(24, 463, "SoarDeck", 112, 14, c.p.muted, nil, true)
-        local message = c.data.preview and "SYNTHETIC PREVIEW" or c.data.live == false and "TELEMETRY UNAVAILABLE"
+        local message = c.data.preview and "SYNTHETIC PREVIEW" or c.data.rxLow and "LOW RX VOLTAGE"
+            or c.data.live == false and "TELEMETRY UNAVAILABLE"
             or c.data.message or c.data.audioMode and "VARIO AUDIO " .. clean(c.data.audioMode) or ""
-        local tone = c.data.live == false and not c.data.preview and c.p.red
+        local tone = (c.data.live == false or c.data.rxLow) and not c.data.preview and c.p.red
             or c.data.message and not c.data.preview and c.p.yellow or c.p.muted
         c:text(270, 463, message, 506, 14, tone, "right", true)
     end
@@ -1966,9 +2018,10 @@ local SoarRender = (function()
             if b.band=="yellow" and not b.accepted then return c.p.yellow end
             return c.p.green
         end
-        if percent <= 30 then return c.p.red end
-        if percent <= 35 then return c.p.orange end
-        if percent <= 40 then return c.p.yellow end
+        local reserve = c.cfg.batteryReserve or 30
+        if percent <= reserve then return c.p.red end
+        if percent <= reserve + 5 then return c.p.orange end
+        if percent <= reserve + 10 then return c.p.yellow end
         return c.p.green
     end
     local function batteryMethod(b)
@@ -2415,7 +2468,7 @@ local SoarRender = (function()
         c:text(390,29,number(d.rf,0)..(d.rfUnit=="dB" and "dB" or "%"),89,27,p.fg,"right")
         c:text(503,18,"RX",36,21,p.muted,nil,true)
         c:text(503,46,"TX",36,21,p.muted,nil,true)
-        c:text(539,15,number(d.rxVoltage,1).." V",85,26,p.fg,"right")
+        c:text(539,15,number(d.rxVoltage,1).." V",85,26,d.rxLow and p.red or p.fg,"right")
         c:text(539,43,number(d.txVoltage,1).." V",85,26,p.fg,"right")
         c:rect(641,18,1,51,p.line)
         c:text(649,17,timer(d.flightTime),127,44,p.fg,"right")
@@ -2438,9 +2491,9 @@ local SoarRender = (function()
         c:line(x,rule,x+width,rule,p.line);c:line(v,rule,776,rule,p.line)
         maximum(c,x,rule+12,width)
         average(c,v,rule+12,width)
-        local message=d.live==false and "TELEMETRY UNAVAILABLE" or d.message
+        local message=d.rxLow and "LOW RX VOLTAGE" or d.live==false and "TELEMETRY UNAVAILABLE" or d.message
             or not finite(d.vario) and "VARIO LOST" or not finite(d.altitude) and "ALTITUDE LOST"
-        if message then c:text(x,320,message,776-x,21,d.live==false and p.red or p.yellow,nil,true) end
+        if message then c:text(x,320,message,776-x,21,(d.rxLow or d.live==false) and p.red or p.yellow,nil,true) end
         if motor then
             local start=photo and 266 or 432
             local span=776-start
@@ -2764,7 +2817,7 @@ local SoarRender = (function()
     -- private Context, never a native/global interceptor. Live fields are frozen
     -- only for the completed preparation; paint rejects every changed field.
     local PLAN_CFG={"batteryReserve","cellCount","style","modelType","imageMode","unitMode","showAirspeed","showGroundspeed","altitudeMode","varioScale","avgSeconds","historyKind","historySeconds","daylight","modelName"}
-    local PLAN_DATA={"motorKnown","modelName","altitude","altitudeLabel","vario","average","maxAltitude","gain","flightTime","motorTime","motorActive","motorReady","rxVoltage","txVoltage","rf","rfUnit","airspeed","groundspeed","live","preview","derived","message","audioMode"}
+    local PLAN_DATA={"motorKnown","modelName","altitude","altitudeLabel","vario","average","maxAltitude","gain","flightTime","motorTime","motorActive","motorReady","rxVoltage","rxLow","txVoltage","rf","rfUnit","airspeed","groundspeed","live","preview","derived","message","audioMode"}
     local PLAN_BATTERY={"percent","remaining","voltage","cellMin","method","status","counterReset","reason","band","accepted"}
     local PLAN_COLORS={}
     for _,key in ipairs({"bg","fg","muted","line","grid","track","climb","green","yellow","orange","red","motor"})do PLAN_COLORS[key]=key end
@@ -3349,6 +3402,7 @@ end)()
 
 local SMART_WARN,SMART_CRITICAL=70,50
 local DEFAULT_AUTO_HEIGHT=15
+local RX_LIMIT=4.5
 local DEFAULTS = {
     {"style",1,1,4},{"modelType",1,1,2},{"imageMode",1,1,3},{"imageName",""},
     {"unitMode",1,1,2},{"showAirspeed",false},{"showGroundspeed",false},
@@ -3368,6 +3422,7 @@ local DEFAULTS = {
     {"flightStart",1,1,3},
     {"smartWarn",SMART_WARN,2,100},{"smartCritical",SMART_CRITICAL,1,99},
     {"autoHeight",DEFAULT_AUTO_HEIGHT,1,200},{"autoDirection",1,1,3},
+    {"rxAlarm",true},{"rxLimit",RX_LIMIT,3,10},
 }
 local SOURCE_DEFS = {
     {"altitudeSource","Altitude","altitude"},{"varioSource","VSpeed","vario"},
@@ -3392,6 +3447,7 @@ local function normalise(cfg)
     end
     for _,key in ipairs({"style","modelType","imageMode","unitMode","altitudeMode","historyKind","chemistry","cellCount","capacityMah","batteryMethod","timerMode","motorMode","flightStart","autoHeight","autoDirection"}) do cfg[key]=math.floor(cfg[key]) end
     if cfg.capacityMah<100 then cfg.capacityMah=0 end
+    cfg.rxLimit=math.floor(cfg.rxLimit*10+0.5)/10
     cfg.smartWarn=math.floor(cfg.smartWarn)
     cfg.smartCritical=math.min(math.floor(cfg.smartCritical),cfg.smartWarn-1)
 end
@@ -3406,6 +3462,7 @@ local function packConfigured(cfg)
     return cfg.chemistry>0 and cfg.cellCount>0 and cfg.capacityMah>=100
 end
 local function settingsVersion(cfg)
+    if not cfg.rxAlarm or cfg.rxLimit~=RX_LIMIT then return 6 end
     if cfg.flightStart==3 or cfg.autoHeight~=DEFAULT_AUTO_HEIGHT or cfg.autoDirection~=1 then return 5 end
     if cfg.smartWarn~=SMART_WARN or cfg.smartCritical~=SMART_CRITICAL then return 4 end
     if cfg.batteryMethod==4 or not packConfigured(cfg) then return 3 end
@@ -3527,7 +3584,8 @@ end
 -- Smart Fuel and incomplete pack setups use schema 3 and SS2 setup copies.
 -- Older readers would clamp method 4 to Voltage estimate, or 0 to a real value.
 -- Custom Smart Fuel thresholds use schema 4 / SS3. Height only and custom
--- launch settings add two more numbers (schema 5 / SS4). At the defaults
+-- launch settings add two more numbers (schema 5 / SS4). A changed RX voltage
+-- alert adds the last two values (schema 6 / SS5). At the defaults
 -- keep the exact earlier packed layouts.
 local STORE_LIMIT=256
 local PACKED,SOURCE_NAMES,DEFAULT_NAMES={},{},{}
@@ -3561,7 +3619,8 @@ end
 local function packSettings(cfg)
     local parts,version={},settingsVersion(cfg)
     for i,d in ipairs(PACKED) do
-        if (d[1]=="smartWarn" and version<4) or (d[1]=="autoHeight" and version<5) then break end
+        if (d[1]=="smartWarn" and version<4) or (d[1]=="autoHeight" and version<5)
+            or (d[1]=="rxAlarm" and version<6) then break end
         local v=cfg[d[1]]
         if type(v)=="boolean" then parts[i]=v and "1" or "0" else parts[i]=packNumber(v) end
     end
@@ -3607,7 +3666,7 @@ local SetupBackup=(function()
     end
     local function parse(bytes,identity,suffix)
         if not bytes then return nil end
-        local body,version,id,sequence,content,check=bytes:match("^(SS([1234])|(%x+)|(%d+)|(.*|))(%d+)\n$")
+        local body,version,id,sequence,content,check=bytes:match("^(SS([12345])|(%x+)|(%d+)|(.*|))(%d+)\n$")
         if not body or tonumber(check)~=checksum(body) or id~=identity then return nil end
         sequence=tonumber(sequence)
         if not sequence or sequence<1 or sequence>1000000000 or (sequence%2==1 and "a.cfg" or "b.cfg")~=suffix then return nil end
@@ -3694,18 +3753,19 @@ local function read(w)
     w.readDone=true
     local get=storage.read
     local schema=Soar.call(get,"schema")
-    if schema~=nil and schema~=1 and schema~=2 and schema~=3 and schema~=4 and schema~=5 then w.configError="Unsupported settings version";w.readOnly=true;return end
+    if schema~=nil and not (type(schema)=="number" and schema%1==0 and schema>=1 and schema<=6) then w.configError="Unsupported settings version";w.readOnly=true;return end
     -- Settings missing from an older layout receive their defaults.
     w.cfg.idleCurrentFloor=0.3
     w.cfg.smartWarn,w.cfg.smartCritical=SMART_WARN,SMART_CRITICAL
     w.cfg.autoHeight,w.cfg.autoDirection=DEFAULT_AUTO_HEIGHT,1
+    w.cfg.rxAlarm,w.cfg.rxLimit=true,RX_LIMIT
     local raw={}
     -- Nothing stored: use the copy beside the model when there is one.
     local missing
     if schema==nil then missing=SetupBackup.restore(w) end
     if missing then
         w.restored={at=Soar.now(),missing=missing}
-    elseif schema==2 or schema==3 or schema==4 or schema==5 then
+    elseif schema and schema>=2 then
         local settings=Soar.call(get,"settings")
         unpackSettings(w.cfg,settings)
         if schema>=3 then
@@ -4219,6 +4279,8 @@ local function poll(w,now)
         if not w.session.startAltitude and Soar.freshGate(w.sources.altitudeSource,cfg.freshSeconds) then w.session.startAltitude=data.altitude end
         if w.session.startAltitude then data.gain=data.altitude-w.session.startAltitude end
     end
+    -- A live reading of 0 V is a dead or unplugged supply. A lost sensor is nil.
+    if cfg.rxAlarm then data.rxLow=belowLimit(w,"rx",data.rxVoltage,cfg.rxLimit,0.1,2,now) or nil end
     data.altitudeLabel=cfg.altitudeMode==1 and "ALT REL" or "ALT SENSOR"
     if rawAltitude and cfg.altitudeMode==1 and not cfg.zeroReady then data.message="ZERO ALTITUDE BEFORE FLIGHT" end
     local restored=w.restored
@@ -4279,7 +4341,7 @@ local function poll(w,now)
     else data.battery={status="not-fitted"};w.batteryReadings=nil end
     if not Soar.valid(w) or w.generation~=generation then return end
     local prior=w.data
-    if prior.live~=data.live or prior.message~=data.message or prior.motorActive~=data.motorActive
+    if prior.live~=data.live or prior.rxLow~=data.rxLow or prior.message~=data.message or prior.motorActive~=data.motorActive
         or prior.motorKnown~=data.motorKnown or (prior.altitude==nil)~=(data.altitude==nil)
         or (prior.vario==nil)~=(data.vario==nil) or not prior.battery or prior.battery.status~=data.battery.status
         or (prior.battery.percent~=nil and prior.battery.percent<=cfg.batteryReserve)~=(data.battery.percent~=nil and data.battery.percent<=cfg.batteryReserve)
@@ -4312,10 +4374,13 @@ local function alarms(w,now)
     if AUDIO_OWNER and (not Soar.valid(AUDIO_OWNER) or now<(AUDIO_OWNER.audioOwnerAt or 0)
         or now>=(AUDIO_OWNER.audioUntil or 0)) then AUDIO_OWNER=nil end
     if AUDIO_OWNER and AUDIO_OWNER~=w then return end
-    local battery=w.data.battery or {}
+    local battery,reserve=w.data.battery or {},w.cfg.batteryReserve
+    -- A voltage estimate also falls while the motor pulls hard, so it must stay low.
+    local steady=battery.method~=3 or belowLimit(w,"battery",battery.percent,reserve,2,5,now)
     local candidates={
+        {key="rx",enabled=w.cfg.rxAlarm,value=w.data.rxLow and 0 or nil,threshold=0,tone=1400,twice=true},
         {key="height",enabled=w.cfg.heightAlarm,value=w.data.altitude,threshold=w.cfg.heightLimit,high=true,tone=1700},
-        {key="battery",enabled=w.cfg.modelType==2 and w.cfg.batteryAlarm,value=battery.percent,threshold=w.cfg.batteryReserve,tone=1100},
+        {key="battery",enabled=w.cfg.modelType==2 and w.cfg.batteryAlarm and steady,value=battery.percent,threshold=reserve,tone=1100},
     }
     for _,a in ipairs(candidates) do
         local value=a.value
@@ -4327,7 +4392,8 @@ local function alarms(w,now)
             if a.enabled and crossed and now>=(state.nextDue or 0) and now>=(w.audioUntil or 0) then
                 -- One short queued warning; native ETHOS remains the vario audio engine.
                 if type(system.playTone)=="function" then
-                    local ok=pcall(system.playTone,a.tone,180,0)
+                    if a.twice then pcall(system.playTone,a.tone,150,50) end
+                    local ok=pcall(system.playTone,a.tone,a.twice and 150 or 180,0)
                     if ok then
                         state.nextDue=now+w.cfg.alertInterval;w.audioUntil=now+0.7
                         -- Share only the actual tone's cooldown. An idle/disabled
@@ -4481,14 +4547,16 @@ local function configureFields(w)
         w=nil
     end)
     local function refresh()
-        for _,b in ipairs(bindings) do if current() and b.field and type(b.field.enable)=="function" then b.field:enable(b.enabled()) end end
+        -- One check for the whole form keeps a press within the ETHOS instruction limit.
+        if not current() then return end
+        for _,b in ipairs(bindings) do if b.field and type(b.field.enable)=="function" then b.field:enable(b.enabled()) end end
     end
     local function group(label)
         if type(form.addExpansionPanel)=="function" then panel=form.addExpansionPanel(label);if panel and type(panel.open)=="function" then panel:open(false) end end
     end
     local function line(label) return form.addLine(label,panel) end
     local function note(message)
-        if type(form.addStaticText)=="function" then local width=Soar.call(form.width) or 800;form.addStaticText(line(""),{x=10,y=0,w=math.max(30,width-20),h=30},message) end
+        if type(form.addStaticText)=="function" then FormLifecycle.text(panel,message) end
     end
     local function bind(field,enabled) if enabled then bindings[#bindings+1]={field=field,enabled=enabled} end;return field end
     local function choose(label,key,choices,kind,enabled)
@@ -4520,8 +4588,10 @@ local function configureFields(w)
         if scale==10 and f and type(f.decimals)=="function" then f:decimals(1) end
         return bind(f,enabled)
     end
-    local function boolean(label,key,kind)
-        return form.addBooleanField(line(label),nil,function() return current() and w.cfg[key] or false end,function(v) if current() then w.cfg[key]=v;changed(w,kind);refresh() end end)
+    local function boolean(label,key,kind,enabled)
+        return bind(form.addBooleanField(line(label),nil,function() return current() and w.cfg[key] or false end,function(v)
+            if current() and (not enabled or enabled()) then w.cfg[key]=v;changed(w,kind);refresh() end
+        end),enabled)
     end
     local function source(key,label,kind,enabled)
         return bind(form.addSourceField(line(label),nil,function() if current() then return w.sources[key] end end,function(v)
@@ -4551,44 +4621,60 @@ local function configureFields(w)
     form.addBooleanField(line("Advanced settings"),nil,function() return current() and w.showAdvanced==true or false end,
         function(v) if current() then w.showAdvanced=v==true end end)
     note("Change applies when Configure reopens.")
-    group("Model / appearance")
+    group("Model")
     choose("Model type","modelType",{{"Sailplane",1},{"Motor glider",2}},"power")
     local function motor() return w.cfg.modelType==2 end
     local function usesCounter() return motor() and (w.cfg.batteryMethod==1 or w.cfg.batteryMethod==4) end
-    if type(system.getSources)=="function" then
-        group("Sensor setup")
-        SensorSetup.add(w,panel,{
-            {key="altitudeSource",label="Altitude source",role="altitude"},
-            {key="varioSource",label="VSpeed source",role="vario",enabled=function() return not w.cfg.derivedVario end},
-            {key="airspeedSource",label="Pitot airspeed",role="airspeed"},
-            {key="groundspeedSource",label="GPS ground speed",role="groundspeed"},
-            {key="voltageSource",label="Pack voltage",role="pack",enabled=motor},
-            {key="currentSource",label="Current",role="current",enabled=motor},
-            {key="consumptionSource",label="Consumed mAh",role="used",enabled=usesCounter},
-            {key="rxSource",label="RX voltage",role="rx1"},
-            {key="rfSource",label="Link / Rx VFR",role="rf"},
-        },current,function(key)
-            return SourcePersistence.value(w,key,w.sources[key],formModel)
-        end,function(changes)
-            -- A confirmed removal is false. An omitted field keeps its link.
-            for key,source in pairs(changes) do w.sources[key]=source or nil end
-            if changes.voltageSource~=nil or changes.currentSource~=nil or changes.consumptionSource~=nil then dropSmartFuel(w) end
-            changed(w,changes.altitudeSource~=nil and "altitude" or changes.varioSource~=nil and "vario")
-            refresh()
-        end, "ETHOS Telemetry: create Consumption from pack current.", function()
+    group("Sensor setup")
+    local sensor,finish=SensorSetup.open(w,panel,current,function(key)
+        return SourcePersistence.value(w,key,w.sources[key],formModel)
+    end,function(changes)
+        -- An explicit removal is false. An omitted field keeps its link.
+        for key,source in pairs(changes) do w.sources[key]=source or nil end
+        if changes.voltageSource~=nil or changes.currentSource~=nil or changes.consumptionSource~=nil then dropSmartFuel(w) end
+        changed(w,changes.altitudeSource~=nil and "altitude" or changes.varioSource~=nil and "vario" or nil)
+        refresh()
+    end,{bind=bind,advanced=advanced,hint="ETHOS Telemetry: create Consumption from pack current.",
+        active=function(key)
+            if key=="varioSource" then return not w.cfg.derivedVario
+            elseif key=="consumptionSource" then return usesCounter()
+            elseif key=="percentSource" then return motor() and w.cfg.batteryMethod==2 end
+            return motor()
+        end,
+        need=function(key)
+            if key=="airspeedSource" then return w.cfg.showAirspeed
+            elseif key=="groundspeedSource" then return w.cfg.showGroundspeed
+            elseif key=="rxSource" then return w.cfg.rxAlarm or nil -- the alert needs it
+            elseif key=="currentSource" then return w.cfg.batteryMethod==4 or not w.sources.motorSource or nil end
+            return key=="altitudeSource" or key=="varioSource" or key=="voltageSource" or key=="consumptionSource"
+                or key=="percentSource" or nil
+        end,
+        review=function()
             if not motor() then return "For motor battery sources, choose Model type: Motor glider." end
-        end,nil,{"percentSource","cellMinSource","txSource"})
-        group("Appearance")
-    end
+        end})
+    sensor("altitudeSource","Altitude","altitude")
+    sensor("varioSource","VSpeed","vario","active")
+    sensor("airspeedSource","Pitot airspeed","airspeed")
+    sensor("groundspeedSource","GPS ground speed","groundspeed")
+    sensor("rxSource","RX voltage","rx1")
+    sensor("rfSource","RF (RSSI / VFR)","rf")
+    sensor("voltageSource","Pack voltage","pack","active")
+    sensor("currentSource","Current","current","active")
+    sensor("consumptionSource","Consumed mAh","used","active")
+    sensor("percentSource","Battery %","percent","active")
+    sensor("cellMinSource","Lowest cell voltage","cell","active own")
+    sensor("txSource","TX voltage","custom")
+    finish()
+    group("Appearance")
     choose("Display style","style",{{"Deck",1},{"Classic",2},{"Thermal",3},{"Daylight",4}})
     choose("Units","unitMode",{{"Metric",1},{"Imperial",2}})
-    choose("Model image","imageMode",{{"Selected model",1},{"Image file",2},{"Hidden",3}},"image")
+    choose("Image source","imageMode",{{"Selected model",1},{"Image file",2},{"Hidden",3}},"image")
     if type(form.addFileField)=="function" then
         bind(form.addFileField(line("Image file"),nil,"/bitmaps/models","image+ext",function() return current() and w.cfg.imageName or "" end,function(v) if current() then w.cfg.imageName=type(v)=="string" and v or "";changed(w,"image") end end),function() return w.cfg.imageMode==2 end)
     end
+    local sensorNote="Sensors are chosen in Sensor setup."
     group("Altitude / vario")
-    source("altitudeSource","Altitude source","altitude")
-    source("varioSource","VSpeed source","vario",function() return not w.cfg.derivedVario end)
+    note(sensorNote)
     boolean("Derive vario from alt","derivedVario","vario")
     choose("Altitude reference","altitudeMode",{{"Relative to zero",1},{"Sensor altitude",2}},"reference")
     button("Zero altitude","Zero...",function() confirmAction(w,"Zero altitude?","Set the current altitude as launch reference on the ground.",zeroAltitude) end)
@@ -4602,23 +4688,17 @@ local function configureFields(w)
     group("History / extra fields")
     choose("History plot","historyKind",{{"Altitude",1},{"Vario",2}})
     choose("History window","historySeconds",{{"30 seconds",30},{"60 seconds",60},{"2 minutes",120},{"5 minutes",300}})
-    source("airspeedSource","Pitot airspeed")
     boolean("Show pitot airspeed","showAirspeed")
-    source("groundspeedSource","GPS ground speed")
     boolean("Show GPS ground speed","showGroundspeed")
     note("GPS ground speed is not pitot airspeed.")
-    group("RX / link")
-    source("rxSource","RX voltage");source("txSource","TX voltage");source("rfSource","Link / Rx VFR")
     group("Motor battery")
+    note(sensorNote)
     choose("Remaining from","batteryMethod",{{"Consumed mAh",1},{"Percent sensor",2},{"Voltage estimate",3},{"Smart Fuel",4}},"power",motor)
     choose("Chemistry","chemistry",{{"--",0},{"LiPo",1},{"LiHV",2},{"Li-ion",3},{"LiFe",4}},"power",motor)
     number("Capacity","capacityMah",0,100000,"mAh",50,"power",motor)
     local cells={{"--",0}}
     for n=1,16 do cells[#cells+1]={n.."S",n} end
     choose("Cells","cellCount",cells,"power",motor)
-    source("voltageSource","Pack voltage","power",motor)
-    source("currentSource","Current","power",motor)
-    source("consumptionSource","Consumed mAh","power",usesCounter)
     if advanced then
         number("Idle current floor","idleCurrentFloor",0.3,1.5,"A",0.1,"power",usesCounter)
         note("Battery check: capacity may allow a higher idle current.")
@@ -4626,8 +4706,6 @@ local function configureFields(w)
         number("Smart warning","smartWarn",2,100,"%",1,nil,smart)
         number("Smart critical","smartCritical",1,99,"%",1,nil,smart)
     end
-    source("percentSource","Percent source",nil,function() return motor() and w.cfg.batteryMethod==2 end)
-    source("cellMinSource","Lowest cell voltage",nil,motor)
     button("Battery counter","Accept...",function() if motor() then acceptBattery(w) end end)
     note("Smart Fuel needs LiPo or LiHV, pack voltage, current and mAh.")
     note("Voltage estimate is approximate. Check a new battery.")
@@ -4662,24 +4740,26 @@ local function configureFields(w)
     if advanced then number("Flight minimum","flightMinimum",10,3600,"s",5,nil,logging) end
     boolean("Auto-open log","autoLogEnabled","auto-log")
     if advanced then number("Extra log delay","autoLogDelay",0,120,"s",1,nil,function() return logging() and w.cfg.autoLogEnabled end) end
-    button("Reset flight counter","Reset...",function()
+    button("Reset flight count","Reset...",function()
         if not logging() then return end
-        confirmAction(w,"Reset flight counter?","Clear the flight count and last flight for this model.",function(currentWidget)
+        confirmAction(w,"Reset flight count?","Clear the flight count and last flight for this model.",function(currentWidget)
             local safe,problem=groundSafe(currentWidget)
             if not safe then return false,problem end
             return SoarFlightLog.reset(currentWidget)
         end)
     end)
     note("Use the flight switch or Start flight / End flight in the widget menu.")
-    group("Audio / alerts")
-    note("ETHOS Special functions: Play vario -> VSpeed.")
+    group("Alerts")
+    boolean("Low battery alert","batteryAlarm",nil,motor)
+    number("Battery reserve","batteryReserve",1,90,"%",1,nil,motor)
+    boolean("Low RX voltage alert","rxAlarm")
+    number("RX voltage limit","rxLimit",3,10,"V",0.1,nil,function() return w.cfg.rxAlarm end)
+    boolean("Height alert","heightAlarm")
+    number("Height limit","heightLimit",10,10000,"m",10,nil,function() return w.cfg.heightAlarm end)
+    if advanced then number("Repeat interval","alertInterval",5,600,"s",1) end
+    note("Vario sound: ETHOS Special functions, Play vario.")
     note("Choose the same VSpeed source. Set a switch and silent centre.")
     note("Native vario audio runs independently of this screen.")
-    boolean("Height alert","heightAlarm")
-    number("Height limit","heightLimit",10,10000,"m",10)
-    boolean("Low motor battery","batteryAlarm")
-    number("Battery reserve","batteryReserve",1,90,"%",1)
-    if advanced then number("Alert repeat","alertInterval",5,600,"s",1) end
     group("Preview")
     boolean("Synthetic preview","preview","preview")
     note("Preview has no alarms, flight counting or real battery acceptance.")

@@ -2,18 +2,18 @@
 
 [Hjem](../README.md) · [Full oppsettsveiledning](Konfigurasjon-norsk.md) · [English](Walkthrough.md)
 
-[Skjermbildene](images/README.md) er fra X20RS-EU-simulatoren med ETHOS 26.2.1. Telemetrien, historikken og flyloggen er eksempler. Velg måling og enhet for din modell. Etter nytt sensorsøk i ETHOS kan du bruke [Remap sensors](Konfigurasjon-norsk.md#sensor-setup).
+[Skjermbildene](images/README.md) er fra X20RS-EU-simulatoren med ETHOS 26.2.1. Telemetrien, historikken og flyloggen er eksempler. Velg måling og enhet for din modell. Etter nytt sensorsøk i ETHOS kan du bruke **Remap** i [Sensor setup](Konfigurasjon-norsk.md#sensor-setup).
 
 ## 1. Rent seilfly med bilde
 
-Velg **Model type → Sailplane** og **Units → Metric**. Under **Model image** kan du hente modellbildet fra ETHOS med **Selected model** eller velge en bildefil med **Image file**, slik som i galleriet. Seilflyinstrumentene bruker plassen som ellers er satt av til motorbatteriet.
+Velg **Model type → Sailplane** og **Units → Metric**. Under **Image source** kan du hente modellbildet fra ETHOS med **Selected model** eller velge en bildefil med **Image file**, slik som i galleriet. Seilflyinstrumentene bruker plassen som ellers er satt av til motorbatteriet.
 
 | Felt | Eksempelkilde | Måling fra |
 | --- | --- | --- |
-| Altitude source | Altitude — m | Integrert barovario, for eksempel ARCHER Plus GR8 |
-| VSpeed source | VSpeed — m/s | Samme barovario |
+| Altitude | Altitude — m | Integrert barovario, for eksempel ARCHER Plus GR8 |
+| VSpeed | VSpeed — m/s | Samme barovario |
 | RX voltage | RxBatt — V | Mottakerforsyning |
-| Link / Rx VFR | Rx VFR — % | Mottakerens linkmåling |
+| RF (RSSI / VFR) | Rx VFR — % | Mottakerens linkmåling |
 | TX voltage | TX battery — V | Radioens batterikilde |
 | Flight timer from / ETHOS timer | ETHOS timer / Flight timer — s | Valgt radiotimer |
 | Flight active switch | Flight | Bryter for appens flygestatus |
@@ -25,7 +25,7 @@ Eldre **VARI-H** er et S.Port-alternativ. Sensor og mottakerport må bruke kompa
 
 ## 2. Multiplex Heron med motorbatteri
 
-Velg **Model type → Motor glider** og velg bildet av Heron under **Model image**. I galleriet med 16 oppsett viser Heron **92 %** fra **Percent sensor**. For samme visning fyller du inn batteridata, velger **Motor battery → Remaining from → Percent sensor** og setter den målte prosenten som **Percent source**.
+Velg **Model type → Motor glider** og velg bildet av Heron under **Image source → Image file**. I galleriet med 16 oppsett viser Heron **92 %** fra **Percent sensor**. For samme visning fyller du inn batteridata, velger **Motor battery → Remaining from → Percent sensor** og setter den målte prosenten som **Battery %** i Sensor setup.
 
 Har du LiPo eller LiHV og en strømmåler, kan du prøve **Smart Fuel**, som er standard ved nytt oppsett. Fyll ut feltene for pakken du faktisk bruker.
 
@@ -67,9 +67,9 @@ Heron fløy i **37 sekunder** med **12 sekunder** motortid. **LONGEST GLIDE** vi
 
 ## 3. Bare instrumenter og valgfrie fartssensorer
 
-Velg **Model image → Hidden** for å bruke bildefeltet til instrumentene. Vil du vise fart, åpner du **History / extra fields**.
+Velg **Image source → Hidden** for å bruke bildefeltet til instrumentene. Vil du vise fart, velger du sensoren i **Sensor setup** og slår på visningen under **History / extra fields**.
 
-| Valg | Kilde |
+| Valg | Sensor |
 | --- | --- |
 | Show pitot airspeed | **Pitot airspeed** fra en pitotmåler |
 | Show GPS ground speed | **GPS ground speed** fra en GPS-sensor |
@@ -80,11 +80,15 @@ Stilen avgjør hvilke målinger det er plass til. GPS måler bakkefart. Pitot m�
 
 Nullstill høyden på bakken før du bruker **Relative to zero**. I eksemplet er modellen 22 m over startstedet og stiger med 1,8 m/s. **Deck** viser maksimal høyde og snitt under øyeblikksverdiene. **Thermal** gir snittet større plass.
 
-Begynn med **Vario scale ±5 m/s** eller prøv **±1,5 m/s** for små modeller. Under **Advanced settings** justerer du **Display damping** og **Average period**. For lyd oppretter du **Model → Special functions → Play vario** i ETHOS og velger samme VSpeed-kilde og en aktiveringsbryter. [Lydinnstillinger](Konfigurasjon-norsk.md#sett-opp-variopip-i-ethos).
+Begynn med **Vario scale ±5 m/s** eller prøv **±1,5 m/s** for små modeller. Under **Advanced settings** justerer du **Display damping** og **Average period**. For lyd oppretter du **Model → Special functions → Play vario** i ETHOS og velger samme VSpeed-sensor og en aktiveringsbryter. [Lydinnstillinger](Konfigurasjon-norsk.md#sett-opp-variopip-i-ethos).
+
+SoarDeck har egne varsler for lavt motorbatteri og lav mottakerspenning. Her får mottakeren 4,4 V mens grensen er 4,5 V. [Sett grensene](Konfigurasjon-norsk.md#alerts).
+
+![Heron på 122 m med RX på 4,4 V og LOW RX VOLTAGE](images/low-rx-voltage.png)
 
 ## 5. Alle 16 oppsett
 
-Hver stil viser et rent seilfly til venstre og Heron til høyre. Første rad viser modellbildene. I andre rad er **Model image → Hidden** valgt. Alle de 16 eksemplene viser 22 m over startstedet og en stigning på 1,8 m/s.
+Hver stil viser et rent seilfly til venstre og Heron til høyre. Første rad viser modellbildene. I andre rad er **Image source → Hidden** valgt. Alle de 16 eksemplene viser 22 m over startstedet og en stigning på 1,8 m/s.
 
 ### Deck
 

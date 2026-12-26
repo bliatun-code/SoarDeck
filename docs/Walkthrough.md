@@ -2,18 +2,18 @@
 
 [Home](../README.md) · [Full setup guide](Configuration.md) · [Norsk](Bildeguide-norsk.md)
 
-The [screenshots](images/README.md) come from the X20RS-EU simulator running ETHOS 26.2.1. The telemetry, history and flight log are examples. Use your model's own sources and units. If you have rediscovered the sensors in ETHOS, start with [Remap sensors](Configuration.md#sensor-setup).
+The [screenshots](images/README.md) come from the X20RS-EU simulator running ETHOS 26.2.1. The telemetry, history and flight log are examples. Use your model's own sources and units. If you have rediscovered the sensors in ETHOS, start with **Remap** in [Sensor setup](Configuration.md#sensor-setup).
 
 ## 1. Sailplane with a picture
 
-Choose **Model type → Sailplane** and **Units → Metric**. Under **Model image**, choose **Selected model** to use the ETHOS model picture or **Image file** to select a picture as in the gallery. The sailplane instruments use the space otherwise reserved for the motor battery.
+Choose **Model type → Sailplane** and **Units → Metric**. Under **Image source**, choose **Selected model** to use the ETHOS model picture or **Image file** to select a picture as in the gallery. The sailplane instruments use the space otherwise reserved for the motor battery.
 
 | SoarDeck field | Example source | Hardware / origin |
 | --- | --- | --- |
-| Altitude source | Altitude — m | Integrated barovario, e.g. ARCHER Plus GR8 |
-| VSpeed source | VSpeed — m/s | Same integrated barovario |
+| Altitude | Altitude — m | Integrated barovario, e.g. ARCHER Plus GR8 |
+| VSpeed | VSpeed — m/s | Same integrated barovario |
 | RX voltage | RxBatt — V | Receiver supply telemetry |
-| Link / Rx VFR | Rx VFR — % | Receiver link telemetry |
+| RF (RSSI / VFR) | Rx VFR — % | Receiver link telemetry |
 | TX voltage | TX battery — V | Radio source |
 | Flight timer from / ETHOS timer | ETHOS timer / Flight timer — s | A configured radio timer |
 | Flight active switch | Flight | A deliberately selected switch for the app's flight state |
@@ -24,7 +24,7 @@ An older VARI-H is an S.Port alternative. Match the sensor and receiver port pro
 
 ## 2. Multiplex Heron with a motor battery
 
-Choose **Model type → Motor glider** and select the Heron picture under **Model image**. The 16-layout gallery shows **92%** from **Percent sensor** on the Heron. To reproduce that display, enter the pack details, choose **Motor battery → Remaining from → Percent sensor** and select the measured percentage under **Percent source**.
+Choose **Model type → Motor glider** and select the Heron picture under **Image source → Image file**. The 16-layout gallery shows **92%** from **Percent sensor** on the Heron. To reproduce that display, enter the pack details, choose **Motor battery → Remaining from → Percent sensor** and select the measured percentage as **Battery %** in Sensor setup.
 
 For a LiPo or LiHV pack with a current meter, try **Smart Fuel**, the default on new setups. Fill in these fields for the actual battery.
 
@@ -66,9 +66,9 @@ The Heron flew for **37 seconds** with **12 seconds** of motor time. **LONGEST G
 
 ## 3. Instruments and optional speed readings
 
-Select **Model image → Hidden** to use the picture area for instruments. To add speed, open **History / extra fields**.
+Select **Image source → Hidden** to use the picture area for instruments. To add speed, choose the sensor in **Sensor setup** and turn on the reading under **History / extra fields**.
 
-| Setting | Source |
+| Setting | Sensor |
 | --- | --- |
 | Show pitot airspeed | **Pitot airspeed** from a pitot sensor |
 | Show GPS ground speed | **GPS ground speed** from a GPS sensor |
@@ -79,11 +79,15 @@ The selected style determines which readings fit. GPS measures movement over the
 
 Zero altitude on the ground before using **Relative to zero**. In the illustrated sequence, the glider is 22 m above launch and climbing at 1.8 m/s. **Deck** shows maximum altitude and average climb below the current values. **Thermal** gives the average more room.
 
-Start with **Vario scale ±5 m/s** or try **±1.5 m/s** for small gliders. Under **Advanced settings**, adjust **Display damping** and **Average period**. For sound, create **Model → Special functions → Play vario** in ETHOS and select the same VSpeed source and an activation switch. [Audio settings](Configuration.md#configure-native-vario-sound).
+Start with **Vario scale ±5 m/s** or try **±1.5 m/s** for small gliders. Under **Advanced settings**, adjust **Display damping** and **Average period**. For sound, create **Model → Special functions → Play vario** in ETHOS and select the same VSpeed sensor and an activation switch. [Audio settings](Configuration.md#configure-native-vario-sound).
+
+SoarDeck has its own alerts for low motor battery and low receiver voltage. Here the receiver gets 4.4 V and the limit is 4.5 V. [Set the limits](Configuration.md#alerts).
+
+![Heron at 122 m with RX at 4.4 V and LOW RX VOLTAGE](images/low-rx-voltage.png)
 
 ## 5. The 16 layouts
 
-Each style shows a sailplane on the left and the Heron on the right. The first row includes the model pictures. The second shows **Model image → Hidden**. All 16 examples show a relative altitude of 22 m and a climb rate of 1.8 m/s.
+Each style shows a sailplane on the left and the Heron on the right. The first row includes the model pictures. The second shows **Image source → Hidden**. All 16 examples show a relative altitude of 22 m and a climb rate of 1.8 m/s.
 
 ### Deck
 

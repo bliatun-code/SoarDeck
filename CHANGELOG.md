@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12-v3 - 2026-12-26
+
+- Choose every telemetry sensor in one place, Sensor setup. **Suggest** and **Remap** fill the same fields, and their suggestions are saved only when you confirm.
+- New alert for low receiver voltage, on by default at 4.5 V. Set **RX voltage limit** for your receiver supply.
+- Menu names now match VoltDeck and GasDeck. **Model / appearance** is split into **Model** and **Appearance**, **Model image** is now **Image source**, **Audio / alerts** is **Alerts**, **Low motor battery** is **Low battery alert** and **Alert repeat** is **Repeat interval**.
+- Fixed a Lua error when saving remapped sensors in models with many sensors.
+- Existing models keep their sensors and settings. A changed RX limit, or **Low RX voltage alert** turned off, is saved in a new format that 2026.12-v2 cannot read. See [After updating](docs/Configuration.md#after-updating).
+
 ## 2026.12-v2 - 2026-12-20
 
 - Daylight now uses a darker outline and terminal for the motor battery, both with the model picture and with the picture hidden.
